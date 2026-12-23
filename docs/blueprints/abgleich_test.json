@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "name": "Abgleich-Test",
+  "description": "Zwei liegende Eichenstämme mit einem leeren Feld dazwischen. Zum Prüfen von „falsche Ausrichtung“ und „im Weg“.",
+  "author": "Claude",
+  "size": [3, 1, 1],
+  "front": "south",
+  "ground_level": 0,
+  "palette": [
+    "minecraft:oak_log[axis=x]"
+  ],
+  "phases": [
+    {
+      "id": "staemme",
+      "name": "Stämme",
+      "blocks": [[0,0,0,0], [2,0,0,0]]
+    }
+  ]
+}

@@ -8,7 +8,9 @@ import de.pdzierzon.reissbrett.TestWorld;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.TestBlueprints;
+import de.pdzierzon.reissbrett.site.BlockStatus;
 import de.pdzierzon.reissbrett.site.Site;
+import de.pdzierzon.reissbrett.site.SiteDiff;
 import de.pdzierzon.reissbrett.site.SitePlacement;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +20,7 @@ import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -60,11 +63,81 @@ class GhostSceneTest {
     }
 
     @Test
-    void wrongBlockIsStillShown() {
+    void wrongBlockIsEnclosedByThePlannedBlock() {
         Site site = place(cube, Direction.SOUTH);
-        world.set(site.toWorld(BlockPos.ZERO), Blocks.COBBLESTONE.defaultBlockState());
+        BlockPos wrong = site.toWorld(BlockPos.ZERO);
+        world.set(wrong, Blocks.COBBLESTONE.defaultBlockState());
 
-        assertEquals(27, compute(cube, site).size());
+        Map<BlockPos, GhostBlock> ghosts = compute(cube, site);
+
+        assertEquals(27, ghosts.size());
+        assertEquals(
+                new GhostBlock(
+                        wrong,
+                        Blocks.STONE.defaultBlockState(),
+                        BlockStatus.WRONG_BLOCK,
+                        Set.of(Direction.values()),
+                        false),
+                ghosts.get(wrong));
+        // The real block could be smaller or transparent.
+        GhostBlock neighbor = ghosts.get(wrong.east());
+        assertEquals(BlockStatus.MISSING, neighbor.status());
+        assertTrue(neighbor.visibleFaces().contains(Direction.WEST));
+    }
+
+    @Test
+    void neighboringWrongBlocksDoNotCoverEachOther() {
+        Site site = place(cube, Direction.SOUTH);
+        BlockPos wrong = site.toWorld(BlockPos.ZERO);
+        world.set(wrong, Blocks.COBBLESTONE.defaultBlockState());
+        world.set(wrong.east(), Blocks.TORCH.defaultBlockState());
+
+        Map<BlockPos, GhostBlock> ghosts = compute(cube, site);
+
+        assertEquals(Set.of(Direction.values()), ghosts.get(wrong).visibleFaces());
+        assertEquals(Set.of(Direction.values()), ghosts.get(wrong.east()).visibleFaces());
+    }
+
+    /** A planned fence would be invisible within a real block of stone. */
+    @Test
+    void wrongBlockIsInACubeIfThePlannedBlockCannotCoverIt() {
+        Blueprint blueprint = TestBlueprints.parseCleanly(TestBlueprints.row(
+                "\"minecraft:oak_fence\"", "\"minecraft:glass\"", "\"minecraft:oak_planks\"", "\"minecraft:chest\""));
+        Site site = place(blueprint, Direction.SOUTH);
+        BlockPos.betweenClosedStream(site.bounds())
+                .forEach(pos -> world.set(pos, Blocks.STONE.defaultBlockState()));
+
+        Map<BlockPos, GhostBlock> ghosts = compute(blueprint, site);
+
+        assertTrue(ghosts.get(site.toWorld(new BlockPos(0, 0, 0))).inCube());
+        assertTrue(ghosts.get(site.toWorld(new BlockPos(1, 0, 0))).inCube());
+        assertFalse(ghosts.get(site.toWorld(new BlockPos(2, 0, 0))).inCube());
+        assertFalse(ghosts.get(site.toWorld(new BlockPos(3, 0, 0))).inCube());
+        assertTrue(compute(blueprint, site, new TestWorld()).values().stream().noneMatch(GhostBlock::inCube));
+    }
+
+    @Test
+    void blockInTheWayIsMarkedInAllDirections() {
+        Blueprint logs = TestBlueprints.parseCleanly(TestBlueprints.docsJson("abgleich_test"));
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            Site site = place(logs, facing);
+            BlockPos obstructed = site.toWorld(new BlockPos(1, 0, 0));
+            assertEquals(2, compute(logs, site).size());
+
+            world.set(obstructed, Blocks.DIRT.defaultBlockState());
+
+            Map<BlockPos, GhostBlock> ghosts = compute(logs, site);
+            assertEquals(3, ghosts.size());
+            assertEquals(
+                    new GhostBlock(
+                            obstructed,
+                            GhostScene.MARK_CUBE,
+                            BlockStatus.OBSTRUCTED,
+                            Set.of(Direction.values()),
+                            false),
+                    ghosts.get(obstructed));
+            world.set(obstructed, Blocks.AIR.defaultBlockState());
+        }
     }
 
     @Test
@@ -107,6 +180,7 @@ class GhostSceneTest {
 
             world.set(pos, planned.rotate(Rotation.CLOCKWISE_90));
             assertEquals(planned, compute(blueprint, site).get(pos).state());
+            assertEquals(BlockStatus.WRONG_STATE, compute(blueprint, site).get(pos).status());
 
             world.set(pos, planned.setValue(StairBlock.WATERLOGGED, true));
             assertEquals(Map.of(), compute(blueprint, site));
@@ -160,20 +234,28 @@ class GhostSceneTest {
         Blueprint house = TestBlueprints.parseCleanly(TestBlueprints.docsJson("kleines_blockhaeuschen"));
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             Site site = place(house, facing);
-            assertEquals(house.blockCount(), GhostScene.compute(house, site, new TestWorld()).blocks().size());
+            assertEquals(house.blockCount(), computeScene(house, site, new TestWorld()).blocks().size());
 
             TestWorld built = new TestWorld();
             for (BlueprintBlock block : house.blocks()) {
                 BlockPos pos = site.toWorld(block.pos());
                 built.set(pos, site.plannedState(house, pos).orElseThrow());
             }
-            assertEquals(new GhostScene(List.of()), GhostScene.compute(house, site, built));
+            assertEquals(new GhostScene(List.of()), computeScene(house, site, built));
         }
     }
 
     private Map<BlockPos, GhostBlock> compute(Blueprint blueprint, Site site) {
-        return GhostScene.compute(blueprint, site, world).blocks().stream()
+        return compute(blueprint, site, world);
+    }
+
+    private static Map<BlockPos, GhostBlock> compute(Blueprint blueprint, Site site, BlockGetter world) {
+        return computeScene(blueprint, site, world).blocks().stream()
                 .collect(Collectors.toMap(GhostBlock::pos, Function.identity()));
+    }
+
+    private static GhostScene computeScene(Blueprint blueprint, Site site, BlockGetter world) {
+        return GhostScene.compute(blueprint, site, SiteDiff.compute(site, blueprint, world));
     }
 
     private static Site place(Blueprint blueprint, Direction facing) {

@@ -4,9 +4,12 @@ import com.google.common.collect.Sets;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.PaletteEntry;
+import de.pdzierzon.reissbrett.site.BlockStatus;
 import de.pdzierzon.reissbrett.site.Site;
+import de.pdzierzon.reissbrett.site.SiteDiff;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +19,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
@@ -32,23 +36,43 @@ public record GhostScene(List<GhostBlock> blocks) {
     /** Drawn for unknown blocks and for blocks that the game does not draw as a block model, for example chests. */
     static final BlockState NEUTRAL_CUBE = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
 
-    private static final int NEUTRAL_COLOR = 0xFFFFFF;
+    /** Drawn around blocks that are in the way or wrong. White, so that it takes on the color of the status. */
+    static final BlockState MARK_CUBE = Blocks.WHITE_CONCRETE.defaultBlockState();
 
-    /** Contains all planned blocks that the world does not have yet. */
-    public static GhostScene compute(Blueprint blueprint, Site site, BlockGetter world) {
-        Map<BlockPos, BlockState> ghosts = new LinkedHashMap<>();
+    private static final Set<Direction> ALL_FACES = Sets.immutableEnumSet(EnumSet.allOf(Direction.class));
+
+    /**
+     * Contains all planned blocks that are missing or wrong, and a cube for each block that is in the way.
+     *
+     * @param diff the current comparison of this site
+     */
+    public static GhostScene compute(Blueprint blueprint, Site site, SiteDiff diff) {
+        Map<BlockPos, BlockState> missing = new LinkedHashMap<>();
+        List<GhostBlock> blocks = new ArrayList<>();
         for (BlueprintBlock block : blueprint.blocks()) {
-            PaletteEntry planned = blueprint.paletteEntry(block);
             BlockPos pos = site.toWorld(block.pos());
-            if (!site.isBuilt(planned, world.getBlockState(pos))) {
-                ghosts.put(pos, displayState(planned, site));
+            BlockStatus status = diff.statusAt(pos);
+            if (status == BlockStatus.MISSING) {
+                missing.put(pos, displayState(blueprint.paletteEntry(block), site));
+            } else if (status.isDeviation()) {
+                // Encloses a real block, so its sides can be seen even next to other ghost blocks.
+                BlockState state = displayState(blueprint.paletteEntry(block), site);
+                boolean inCube = status == BlockStatus.WRONG_BLOCK
+                        && !state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                blocks.add(new GhostBlock(pos, state, status, ALL_FACES, inCube));
             }
         }
+        if (diff.count(BlockStatus.OBSTRUCTED) > 0) {
+            BlockPos.betweenClosedStream(site.bounds())
+                    .filter(pos -> diff.statusAt(pos) == BlockStatus.OBSTRUCTED)
+                    .forEach(pos -> blocks.add(new GhostBlock(
+                            pos.immutable(), MARK_CUBE, BlockStatus.OBSTRUCTED, ALL_FACES, false)));
+        }
 
-        BlockGetter ghostWorld = new GhostWorld(ghosts);
-        List<GhostBlock> blocks = new ArrayList<>(ghosts.size());
-        ghosts.forEach((pos, state) ->
-                blocks.add(new GhostBlock(pos, state, NEUTRAL_COLOR, visibleFaces(ghostWorld, pos, state))));
+        // Only missing blocks cover each other. A real block in between can be smaller or transparent.
+        BlockGetter ghostWorld = new GhostWorld(missing);
+        missing.forEach((pos, state) -> blocks.add(
+                new GhostBlock(pos, state, BlockStatus.MISSING, visibleFaces(ghostWorld, pos, state), false)));
         return new GhostScene(List.copyOf(blocks));
     }
 
@@ -64,7 +88,7 @@ public record GhostScene(List<GhostBlock> blocks) {
                 .collect(Collectors.collectingAndThen(Collectors.toSet(), Sets::immutableEnumSet));
     }
 
-    /** A world that consists only of the ghost blocks. */
+    /** A world that consists only of the missing blocks. */
     private record GhostWorld(Map<BlockPos, BlockState> ghosts) implements BlockGetter {
         @Override
         public BlockState getBlockState(BlockPos pos) {

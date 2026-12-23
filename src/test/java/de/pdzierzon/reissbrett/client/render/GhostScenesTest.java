@@ -51,6 +51,19 @@ class GhostScenesTest {
         assertEquals(first, onlyScene());
     }
 
+    /** The wrong block itself does not matter, only the status. */
+    @Test
+    void sceneIsKeptWhenAWrongBlockIsReplacedByAnother() {
+        world.set(cube.site().origin(), Blocks.DIRT.defaultBlockState());
+        update(NEAR, true);
+        GhostScene first = onlyScene();
+
+        world.set(cube.site().origin(), Blocks.COBBLESTONE.defaultBlockState());
+        update(NEAR, true);
+
+        assertSame(first, onlyScene());
+    }
+
     @Test
     void sitesOutOfViewAndRemovedSitesAreForgotten() {
         // The cube ends at x = 2.
