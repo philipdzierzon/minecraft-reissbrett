@@ -30,5 +30,18 @@
   "gui.reissbrett.drafting_table.size_and_blocks": "%1$s, %2$s Blöcke",
   "gui.reissbrett.drafting_table.status.broken": "Datei kaputt",
   "gui.reissbrett.drafting_table.status.missing": "Nicht geladen",
-  "gui.reissbrett.drafting_table.status.outdated": "Kaputt, alter Stand"
+  "gui.reissbrett.drafting_table.status.outdated": "Kaputt, alter Stand",
+  "gui.reissbrett.drafting_table.take": "Blaupause nehmen",
+  "item.reissbrett.blueprint": "Blaupause",
+  "item.reissbrett.blueprint.hidden": "Bauplan ausgeblendet",
+  "item.reissbrett.blueprint.mode.all": "Gesamtansicht",
+  "item.reissbrett.blueprint.mode.hidden": "%s (ausgeblendet)",
+  "item.reissbrett.blueprint.mode.layer": "Schicht %1$s von %2$s",
+  "item.reissbrett.blueprint.mode.layer_only": "Schicht %s",
+  "item.reissbrett.blueprint.no_blueprint": "Am Reißbrett ist kein verfügbarer Bauplan gewählt",
+  "item.reissbrett.blueprint.not_on_site": "Du bist nicht auf der Baustelle",
+  "item.reissbrett.blueprint.shown": "Bauplan eingeblendet",
+  "item.reissbrett.blueprint.table": "Reißbrett: %1$s, %2$s, %3$s",
+  "item.reissbrett.blueprint.unbound": "Nicht gebunden. Am Reißbrett entnehmen.",
+  "item.reissbrett.blueprint.view": "Ansicht: %s"
 }

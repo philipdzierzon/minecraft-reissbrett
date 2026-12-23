@@ -30,5 +30,18 @@
   "gui.reissbrett.drafting_table.size_and_blocks": "%1$s, %2$s blocks",
   "gui.reissbrett.drafting_table.status.broken": "File broken",
   "gui.reissbrett.drafting_table.status.missing": "Not loaded",
-  "gui.reissbrett.drafting_table.status.outdated": "Broken, old version"
+  "gui.reissbrett.drafting_table.status.outdated": "Broken, old version",
+  "gui.reissbrett.drafting_table.take": "Take blueprint",
+  "item.reissbrett.blueprint": "Blueprint",
+  "item.reissbrett.blueprint.hidden": "Blueprint hidden",
+  "item.reissbrett.blueprint.mode.all": "Whole building",
+  "item.reissbrett.blueprint.mode.hidden": "%s (hidden)",
+  "item.reissbrett.blueprint.mode.layer": "Layer %1$s of %2$s",
+  "item.reissbrett.blueprint.mode.layer_only": "Layer %s",
+  "item.reissbrett.blueprint.no_blueprint": "The drafting table has no available blueprint selected",
+  "item.reissbrett.blueprint.not_on_site": "You are not on the construction site",
+  "item.reissbrett.blueprint.shown": "Blueprint shown",
+  "item.reissbrett.blueprint.table": "Drafting table: %1$s, %2$s, %3$s",
+  "item.reissbrett.blueprint.unbound": "Not bound. Take one from a drafting table.",
+  "item.reissbrett.blueprint.view": "View: %s"
 }

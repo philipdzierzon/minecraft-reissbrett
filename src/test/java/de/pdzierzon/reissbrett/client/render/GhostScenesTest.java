@@ -3,12 +3,15 @@ package de.pdzierzon.reissbrett.client.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.pdzierzon.reissbrett.TestWorld;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.TestBlueprints;
 import de.pdzierzon.reissbrett.client.ClientSiteTracker.TrackedSite;
+import de.pdzierzon.reissbrett.site.BlueprintView;
 import de.pdzierzon.reissbrett.site.SitePlacement;
+import de.pdzierzon.reissbrett.site.ViewMode;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +28,7 @@ class GhostScenesTest {
 
     private final TestWorld world = new TestWorld();
     private final TrackedSite cube = trackedCube();
+    private BlueprintView view = BlueprintView.DEFAULT;
 
     @AfterEach
     void clear() {
@@ -64,6 +68,36 @@ class GhostScenesTest {
         assertSame(first, onlyScene());
     }
 
+    /** Without waiting for the next comparison with the world. */
+    @Test
+    void sceneIsReplacedAtOnceWhenTheViewChanged() {
+        update(NEAR, false);
+        assertEquals(27, onlyScene().blocks().size());
+
+        view = view.withMode(ViewMode.LAYER);
+        update(NEAR, false);
+        GhostScene layer = onlyScene();
+        assertEquals(9, layer.blocks().size());
+        update(NEAR, false);
+        assertSame(layer, onlyScene());
+
+        view = view.withVisible(false);
+        update(NEAR, false);
+        assertEquals(0, onlyScene().blocks().size());
+    }
+
+    /** The table can have another, lower blueprint than when the layer was chosen. */
+    @Test
+    void layerAboveTheBlueprintShowsTheTopLayer() {
+        view = view.withMode(ViewMode.LAYER).withLayer(99);
+
+        update(NEAR, false);
+
+        assertEquals(9, onlyScene().blocks().size());
+        assertTrue(onlyScene().blocks().stream()
+                .allMatch(block -> block.pos().getY() == cube.site().bounds().maxY()));
+    }
+
     @Test
     void sitesOutOfViewAndRemovedSitesAreForgotten() {
         // The cube ends at x = 2.
@@ -73,7 +107,7 @@ class GhostScenesTest {
         assertEquals(0, GhostScenes.all().size());
 
         update(NEAR, false);
-        GhostScenes.update(List.of(), world, NEAR, 64, false);
+        GhostScenes.update(List.of(), site -> view, world, NEAR, 64, false);
         assertEquals(0, GhostScenes.all().size());
     }
 
@@ -87,7 +121,7 @@ class GhostScenesTest {
     }
 
     private void update(Vec3 camera, boolean compareWorld) {
-        GhostScenes.update(List.of(cube), world, camera, 64, compareWorld);
+        GhostScenes.update(List.of(cube), site -> view, world, camera, 64, compareWorld);
     }
 
     private static GhostScene onlyScene() {
@@ -97,7 +131,8 @@ class GhostScenesTest {
 
     private static TrackedSite trackedCube() {
         Blueprint blueprint = TestBlueprints.parseCleanly(TestBlueprints.stoneCubeJson());
-        return new TrackedSite(blueprint, SitePlacement.compute(
-                new BlockPos(0, 64, 0), Direction.SOUTH, blueprint, Vec3i.ZERO, Rotation.NONE));
+        BlockPos table = new BlockPos(0, 64, 0);
+        return new TrackedSite(table, blueprint, SitePlacement.compute(
+                table, Direction.SOUTH, blueprint, Vec3i.ZERO, Rotation.NONE));
     }
 }

@@ -44,3 +44,15 @@ Manuelle Tests im Spiel. Neue Schritte stehen auf „offen, wartet auf Test im S
 | 007 | In `run/config/reissbrett-client.toml` `show_obstructions = false` setzen und speichern. Erwartet: Nach wenigen Sekunden verschwindet Violett, Rot und Orange bleiben. | offen, wartet auf Test im Spiel | |
 | 007 | In derselben Datei unter `[colors]` eine Farbe ändern, zum Beispiel `wrong_block = "#00FFFF"`. Erwartet: Fläche und Rahmen haben nach wenigen Sekunden die neue Farbe. | offen, wartet auf Test im Spiel | |
 | 007 | „Kleines Blockhäuschen“ auf unebenem Gelände wählen. Erwartet: Auch in den Boden ragende Teile sind markiert, Rot an Soll-Positionen, Violett in leeren Feldern. Gras, Blumen und Schnee sind nicht markiert. Der Grasboden im Garten (Schicht 0) ist ebenfalls violett, siehe Frage in #30. | offen, wartet auf Test im Spiel | |
+| 008 | Reißbrett setzen, „Steinwürfel“ wählen, „Blaupause nehmen“ klicken. Erwartet: eine Blaupause im Inventar, der Tooltip nennt „Steinwürfel“, die Position des Reißbretts und die Ansicht „Gesamtansicht“. | offen, wartet auf Test im Spiel | |
+| 008 | Fenster eines Reißbretts ohne gewählten Bauplan öffnen. Erwartet: „Blaupause nehmen“ ist ausgegraut. | offen, wartet auf Test im Spiel | |
+| 008 | Das Fenster bei GUI-Größe 2, 3, 4 und „Auto“ öffnen. Erwartet: Alle vier Knöpfe sind ganz lesbar, bei wenig Platz stehen sie in zwei Reihen. | offen, wartet auf Test im Spiel | |
+| 008 | Blaupause in die Hand, neben den Würfel stellen, Rechtsklick in die Luft. Erwartet: Der Würfel verschwindet, Text „Bauplan ausgeblendet“. Noch einmal: Der Würfel ist zurück, Text „Bauplan eingeblendet“. Gedrückt halten schaltet nur einmal um. | offen, wartet auf Test im Spiel | |
+| 008 | Schleichen und Rechtsklick. Erwartet: Nur die unterste Schicht (9 Blöcke) ist sichtbar, Text „Schicht 1 von 3“. | offen, wartet auf Test im Spiel | |
+| 008 | Schleichen und Mausrad nach oben. Erwartet: Schicht 2, dann 3, der Hotbar-Slot wechselt nicht. | offen, wartet auf Test im Spiel | |
+| 008 | Die unterste Schicht vollständig mit Stein bauen, einen Block davon mit Bruchstein. Auf Schicht 2 wechseln. Erwartet: Schicht 2 als Ghost-Blöcke, der Bruchstein in Schicht 1 weiter rot. | offen, wartet auf Test im Spiel | |
+| 008 | 30 Blöcke weggehen, Rechtsklick. Erwartet: Text „Du bist nicht auf der Baustelle“, nichts ändert sich. | offen, wartet auf Test im Spiel | |
+| 008 | Welt neu laden. Erwartet: Die Blaupause zeigt noch dieselbe Schicht. | offen, wartet auf Test im Spiel | |
+| 008 | Eine zweite Blaupause desselben Reißbretts nehmen, dort eine andere Schicht einstellen, zwischen beiden wechseln. Erwartet: Sichtbar ist immer die Schicht der Blaupause in der Hand. | offen, wartet auf Test im Spiel | |
+| 008 | Blaupause in die Nebenhand nehmen (Taste F), Schleichen und Mausrad. Erwartet: Die Schicht wechselt wie in der Haupthand. | offen, wartet auf Test im Spiel | |
+| 008 | Blaupause aus dem Kreativ-Tab „Werkzeuge & Hilfsmittel“ nehmen. Erwartet: Tooltip und Rechtsklick zeigen „Nicht gebunden. Am Reißbrett entnehmen.“ | offen, wartet auf Test im Spiel | |

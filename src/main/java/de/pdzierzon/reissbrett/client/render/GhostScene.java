@@ -5,8 +5,10 @@ import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.PaletteEntry;
 import de.pdzierzon.reissbrett.site.BlockStatus;
+import de.pdzierzon.reissbrett.site.BlueprintView;
 import de.pdzierzon.reissbrett.site.Site;
 import de.pdzierzon.reissbrett.site.SiteDiff;
+import de.pdzierzon.reissbrett.site.ViewFilter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -42,16 +44,21 @@ public record GhostScene(List<GhostBlock> blocks) {
     private static final Set<Direction> ALL_FACES = Sets.immutableEnumSet(EnumSet.allOf(Direction.class));
 
     /**
-     * Contains all planned blocks that are missing or wrong, and a cube for each block that is in the way.
+     * Contains all planned blocks that are missing or wrong, and a cube for each block that is in the way. Leaves out
+     * what the view does not show.
      *
      * @param diff the current comparison of this site
      */
-    public static GhostScene compute(Blueprint blueprint, Site site, SiteDiff diff) {
+    public static GhostScene compute(Blueprint blueprint, Site site, SiteDiff diff, BlueprintView view) {
         Map<BlockPos, BlockState> missing = new LinkedHashMap<>();
         List<GhostBlock> blocks = new ArrayList<>();
         for (BlueprintBlock block : blueprint.blocks()) {
             BlockPos pos = site.toWorld(block.pos());
             BlockStatus status = diff.statusAt(pos);
+            // Before the visible faces are computed, because hidden blocks must not cover others.
+            if (!ViewFilter.shows(view, block.pos().getY(), status)) {
+                continue;
+            }
             if (status == BlockStatus.MISSING) {
                 missing.put(pos, displayState(blueprint.paletteEntry(block), site));
             } else if (status.isDeviation()) {
@@ -65,6 +72,7 @@ public record GhostScene(List<GhostBlock> blocks) {
         if (diff.count(BlockStatus.OBSTRUCTED) > 0) {
             BlockPos.betweenClosedStream(site.bounds())
                     .filter(pos -> diff.statusAt(pos) == BlockStatus.OBSTRUCTED)
+                    .filter(pos -> ViewFilter.shows(view, site.toBlueprint(pos).getY(), BlockStatus.OBSTRUCTED))
                     .forEach(pos -> blocks.add(new GhostBlock(
                             pos.immutable(), MARK_CUBE, BlockStatus.OBSTRUCTED, ALL_FACES, false)));
         }
