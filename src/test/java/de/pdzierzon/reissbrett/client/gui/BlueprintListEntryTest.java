@@ -9,6 +9,8 @@ import de.pdzierzon.reissbrett.blueprint.BlueprintSummary;
 import de.pdzierzon.reissbrett.client.gui.BlueprintListEntry.Status;
 import java.util.List;
 import java.util.Optional;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +27,25 @@ class BlueprintListEntryTest {
     }
 
     private static List<BlueprintListEntry> createAll(Optional<ResourceLocation> chosen, boolean lostFileIsBroken) {
-        return BlueprintListEntry.createAll(List.of(OLD_HUT, CUBE), chosen, id -> lostFileIsBroken && id.equals(LOST));
+        return BlueprintListEntry.createAll(List.of(OLD_HUT, CUBE), chosen, brokenFiles(lostFileIsBroken));
+    }
+
+    /** The file of the outdated blueprint is always broken, too. */
+    private static SortedSet<ResourceLocation> brokenFiles(boolean lostFileIsBroken) {
+        return new TreeSet<>(lostFileIsBroken ? List.of(OLD_HUT.id(), LOST) : List.of(OLD_HUT.id()));
+    }
+
+    @Test
+    void brokenFilesWithoutContentComeLastIfNotChosen() {
+        List<BlueprintListEntry> entries = createAll(Optional.of(CUBE.id()), true);
+
+        assertEquals(
+                List.of(OLD_HUT.id(), CUBE.id(), LOST),
+                entries.stream().map(BlueprintListEntry::id).toList());
+        assertEquals(
+                new BlueprintListEntry(
+                        LOST, Component.literal("reissbrett:lost"), Optional.empty(), Status.BROKEN, false),
+                entries.get(2));
     }
 
     @Test

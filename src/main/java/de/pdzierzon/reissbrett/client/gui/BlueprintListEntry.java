@@ -6,7 +6,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Predicate;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.stream.Collectors;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,22 +39,20 @@ record BlueprintListEntry(
 
     /**
      * All rows. A selected blueprint that is not available comes first, so that players see what is wrong with their
-     * table.
+     * table. The other broken files without an older version come last, so that authors see that their file was found.
+     *
+     * @param brokenFiles ids of all broken files, in the order in which they are listed
      */
     static List<BlueprintListEntry> createAll(
             Collection<BlueprintSummary> blueprints,
             Optional<ResourceLocation> chosen,
-            Predicate<ResourceLocation> isFileBroken) {
+            SortedSet<ResourceLocation> brokenFiles) {
         List<BlueprintListEntry> entries = new ArrayList<>();
-        if (chosen.isPresent() && blueprints.stream().noneMatch(blueprint -> blueprint.id().equals(chosen.get()))) {
-            ResourceLocation id = chosen.get();
-            entries.add(new BlueprintListEntry(
-                    id,
-                    Component.literal(id.toString()),
-                    Optional.empty(),
-                    isFileBroken.test(id) ? Status.BROKEN : Status.MISSING,
-                    true));
-        }
+        Set<ResourceLocation> available =
+                blueprints.stream().map(BlueprintSummary::id).collect(Collectors.toSet());
+        chosen.filter(id -> !available.contains(id))
+                .ifPresent(id -> entries.add(
+                        unavailable(id, brokenFiles.contains(id) ? Status.BROKEN : Status.MISSING, true)));
         for (BlueprintSummary blueprint : blueprints) {
             entries.add(new BlueprintListEntry(
                     blueprint.id(),
@@ -61,7 +61,16 @@ record BlueprintListEntry(
                     blueprint.outdated() ? Status.OUTDATED : Status.CURRENT,
                     chosen.equals(Optional.of(blueprint.id()))));
         }
+        for (ResourceLocation id : brokenFiles) {
+            if (!available.contains(id) && !chosen.equals(Optional.of(id))) {
+                entries.add(unavailable(id, Status.BROKEN, false));
+            }
+        }
         return List.copyOf(entries);
+    }
+
+    private static BlueprintListEntry unavailable(ResourceLocation id, Status status, boolean chosen) {
+        return new BlueprintListEntry(id, Component.literal(id.toString()), Optional.empty(), status, chosen);
     }
 
     /** Whether the name or the id contains the text, ignoring case and surrounding spaces. */

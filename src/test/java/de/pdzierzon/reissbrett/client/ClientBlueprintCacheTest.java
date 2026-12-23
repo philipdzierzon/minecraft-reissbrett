@@ -43,6 +43,7 @@ class ClientBlueprintCacheTest {
 
         assertEquals(List.of(BlueprintSummary.of(blueprint, true)), ClientBlueprintCache.summaries());
         assertTrue(ClientBlueprintCache.isFileBroken(lost));
+        assertEquals(Set.of(blueprint.id(), lost), ClientBlueprintCache.brokenFiles());
 
         ClientBlueprintCache.replaceAll(List.of(blueprint), Set.of());
 

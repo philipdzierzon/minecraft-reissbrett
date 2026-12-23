@@ -69,7 +69,7 @@ public final class DraftingTableScreen extends Screen {
 
     private static List<BlueprintListEntry> createEntries(Optional<ResourceLocation> chosen) {
         return BlueprintListEntry.createAll(
-                ClientBlueprintCache.summaries(), chosen, ClientBlueprintCache::isFileBroken);
+                ClientBlueprintCache.summaries(), chosen, ClientBlueprintCache.brokenFiles());
     }
 
     @Override

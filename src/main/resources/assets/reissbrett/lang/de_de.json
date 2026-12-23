@@ -21,7 +21,7 @@
   "gui.reissbrett.drafting_table.materials": "Material",
   "gui.reissbrett.drafting_table.materials.none": "Kein Material nötig",
   "gui.reissbrett.drafting_table.materials.optional": "Optional",
-  "gui.reissbrett.drafting_table.notice.broken": "Die Datei dieses Bauplans ist kaputt. Eine ältere Fassung gibt es nicht mehr. Den Fehler nennt das Log des Servers.",
+  "gui.reissbrett.drafting_table.notice.broken": "Die Datei dieses Bauplans ist kaputt. Eine ältere Fassung gibt es nicht. Den Fehler nennt das Log des Servers.",
   "gui.reissbrett.drafting_table.notice.missing": "Dieser Bauplan ist nicht geladen. Die Auswahl bleibt erhalten und gilt wieder, sobald es ihn wieder gibt.",
   "gui.reissbrett.drafting_table.notice.outdated": "Die Datei dieses Bauplans ist kaputt. Du siehst einen alten Stand. Den Fehler nennt das Log des Servers.",
   "gui.reissbrett.drafting_table.search": "Suchen",
