@@ -8,6 +8,8 @@ import static de.pdzierzon.reissbrett.blueprint.TestBlueprints.stoneCubeJson;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -89,5 +91,17 @@ class MaterialListTest {
     @Test
     void skipsBlocksWithoutItem() {
         assertEquals(Map.of(), all(parseCleanly(row("\"minecraft:fire\""))).required());
+    }
+
+    @Test
+    void byCountPutsTheLargestCountFirst() {
+        Map<ResourceLocation, Long> materials = new LinkedHashMap<>();
+        materials.put(ResourceLocation.withDefaultNamespace("a"), 2L);
+        materials.put(ResourceLocation.withDefaultNamespace("b"), 80L);
+        materials.put(ResourceLocation.withDefaultNamespace("c"), 2L);
+
+        assertEquals(
+                List.of("b", "a", "c"),
+                MaterialList.byCount(materials).stream().map(entry -> entry.getKey().getPath()).toList());
     }
 }

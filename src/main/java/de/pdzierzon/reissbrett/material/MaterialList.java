@@ -4,6 +4,7 @@ import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.PaletteEntry;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,13 @@ public record MaterialList(Map<ResourceLocation, Long> required, Map<ResourceLoc
             }
         }
         return new MaterialList(required, optional);
+    }
+
+    /** Orders one of the maps by count, largest first. Equal counts keep their order. */
+    public static List<Map.Entry<ResourceLocation, Long>> byCount(Map<ResourceLocation, Long> materials) {
+        return materials.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .toList();
     }
 
     /** Empty for blocks without an item. Unknown blocks are listed with the id of the block. */

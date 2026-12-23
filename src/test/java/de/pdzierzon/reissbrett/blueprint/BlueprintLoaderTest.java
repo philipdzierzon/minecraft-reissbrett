@@ -52,7 +52,11 @@ class BlueprintLoaderTest {
     }
 
     private Map<ResourceLocation, Blueprint> load(Path localFolder) {
-        return BlueprintLoader.load(ResourceManager.Empty.INSTANCE, localFolder);
+        return loadAfter(LoadedBlueprints.EMPTY, localFolder).blueprints();
+    }
+
+    private LoadedBlueprints loadAfter(LoadedBlueprints previous, Path localFolder) {
+        return BlueprintLoader.load(ResourceManager.Empty.INSTANCE, localFolder, previous);
     }
 
     private void writeGoodFile() throws IOException {
@@ -140,6 +144,52 @@ class BlueprintLoaderTest {
 
         assertEquals(1, messages.size(), messages.toString());
         assertTrue(messages.get(0).startsWith("WARN Blueprint local:good, field palette[0]"), messages.get(0));
+    }
+
+    @Test
+    void brokenFileKeepsTheLastValidVersionUntilItIsRepaired() throws IOException {
+        writeGoodFile();
+        LoadedBlueprints valid = loadAfter(LoadedBlueprints.EMPTY, folder);
+        assertEquals(Set.of(), valid.brokenFiles());
+
+        Files.writeString(folder.resolve("good.json"), "{");
+        LoadedBlueprints broken = loadAfter(valid, folder);
+
+        assertEquals(valid.blueprints(), broken.blueprints());
+        assertEquals(Set.of(GOOD), broken.brokenFiles());
+        assertEquals(1, messages.size(), messages.toString());
+        assertTrue(messages.get(0).startsWith("ERROR Kept the last valid version: Blueprint local:good"), messages.toString());
+
+        LoadedBlueprints stillBroken = loadAfter(broken, folder);
+
+        assertEquals(broken, stillBroken);
+
+        Files.writeString(folder.resolve("good.json"), TestBlueprints.row("\"minecraft:dirt\"").toString());
+        LoadedBlueprints repaired = loadAfter(stillBroken, folder);
+
+        assertEquals(1, repaired.blueprints().get(GOOD).blockCount());
+        assertEquals(Set.of(), repaired.brokenFiles());
+    }
+
+    @Test
+    void deletedFileRemovesTheBlueprintEvenIfItWasBroken() throws IOException {
+        writeGoodFile();
+        LoadedBlueprints valid = loadAfter(LoadedBlueprints.EMPTY, folder);
+        Files.writeString(folder.resolve("good.json"), "{");
+        LoadedBlueprints broken = loadAfter(valid, folder);
+        Files.delete(folder.resolve("good.json"));
+
+        assertEquals(LoadedBlueprints.EMPTY, loadAfter(valid, folder));
+        assertEquals(LoadedBlueprints.EMPTY, loadAfter(broken, folder));
+    }
+
+    @Test
+    void brokenFileWithoutValidVersionIsOnlyReported() throws IOException {
+        Files.writeString(folder.resolve("good.json"), "{");
+
+        LoadedBlueprints broken = loadAfter(LoadedBlueprints.EMPTY, folder);
+
+        assertEquals(new LoadedBlueprints(Map.of(), Set.of(GOOD)), broken);
     }
 
     @Test

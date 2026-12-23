@@ -11,6 +11,8 @@ Ein Bauplan ist eine JSON-Datei in UTF-8. Beispiele liegen in `docs/blueprints/`
 
 Dateinamen bestehen aus `a-z`, `0-9`, `_`, `-`, `/`. Bei gleicher ID gewinnt das Datapack mit der höheren Priorität, wie bei Vanilla-Ressourcen. Der lokale Ordner hat Vorrang vor allen Datapacks.
 
+Ist eine Datei beim Neuladen (`/reissbrett reload` oder `/reload`) nicht mehr gültig, gilt bis zum Neustart ihre letzte gültige Fassung weiter, und das Reißbrett weist darauf hin. Eine verdrängte Datei mit gleicher ID springt nicht ein. Eine gelöschte Datei entfernt den Bauplan.
+
 ## Koordinaten
 
 - Alle Koordinaten sind ganzzahlig und liegen im Bereich `0 … size − 1`.
