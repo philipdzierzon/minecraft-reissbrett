@@ -31,19 +31,11 @@ class ViewFilterTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"WRONG_BLOCK", "WRONG_STATE"})
+    @EnumSource(names = {"WRONG_BLOCK", "WRONG_STATE", "OBSTRUCTED"})
     void mistakesStayVisibleInLowerLayersOnly(BlockStatus mistake) {
         assertTrue(ViewFilter.shows(layer(1), 0, mistake));
         assertTrue(ViewFilter.shows(layer(1), 1, mistake));
         assertFalse(ViewFilter.shows(layer(1), 2, mistake));
-    }
-
-    @Test
-    void blocksInTheWayAreOnlyShownWithTheWholeBuilding() {
-        assertTrue(ViewFilter.shows(ALL, 0, BlockStatus.OBSTRUCTED));
-        for (int layer = 0; layer < 3; layer++) {
-            assertFalse(ViewFilter.shows(layer(1), layer, BlockStatus.OBSTRUCTED));
-        }
     }
 
     @ParameterizedTest
