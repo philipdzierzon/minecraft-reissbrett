@@ -28,12 +28,28 @@ public final class DraftingTableBlockEntity extends BlockEntity {
     /** How far away a player can be to use the GUI of the table, in blocks. */
     private static final double REACH = 8;
 
+    /** Set by the client, so that this class does not have to reference client classes. */
+    private static ClientListener clientListener = new ClientListener() {
+        @Override
+        public void onLoaded(DraftingTableBlockEntity table) {
+        }
+
+        @Override
+        public void onRemoved(DraftingTableBlockEntity table) {
+        }
+    };
+
     private Optional<ResourceLocation> blueprintId = Optional.empty();
     private Vec3i offset = Vec3i.ZERO;
     private Rotation extraRotation = Rotation.NONE;
 
     public DraftingTableBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.DRAFTING_TABLE_ENTITY.get(), pos, state);
+    }
+
+    /** Only for the client: who wants to know which tables are loaded. */
+    public static void setClientListener(ClientListener listener) {
+        clientListener = listener;
     }
 
     /**
@@ -84,6 +100,23 @@ public final class DraftingTableBlockEntity extends BlockEntity {
                 getBlockPos(), getBlockState().getValue(DraftingTableBlock.FACING), blueprint, offset, extraRotation);
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && level.isClientSide) {
+            clientListener.onLoaded(this);
+        }
+    }
+
+    /** Also called when the chunk is unloaded. */
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && level.isClientSide) {
+            clientListener.onRemoved(this);
+        }
+    }
+
     private void onChanged() {
         setChanged();
         if (level != null) {
@@ -121,5 +154,12 @@ public final class DraftingTableBlockEntity extends BlockEntity {
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /** Learns which tables exist in the level of the client. Not told when the client leaves a level. */
+    public interface ClientListener {
+        void onLoaded(DraftingTableBlockEntity table);
+
+        void onRemoved(DraftingTableBlockEntity table);
     }
 }

@@ -1,6 +1,7 @@
 package de.pdzierzon.reissbrett.site;
 
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
+import de.pdzierzon.reissbrett.blueprint.PaletteEntry;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +43,21 @@ public record Site(ResourceLocation blueprintId, BlockPos origin, Rotation rotat
     public Optional<BlockState> plannedState(Blueprint blueprint, BlockPos worldPos) {
         return blueprint.blockAt(toBlueprint(worldPos))
                 .map(block -> blueprint.paletteEntry(block).state().rotate(rotation));
+    }
+
+    /**
+     * Whether the world has the planned block at a position of this site. Only the block and the properties named in the
+     * blueprint have to match. Never true for unknown blocks.
+     */
+    public boolean isBuilt(PaletteEntry planned, BlockState worldState) {
+        if (planned.isUnknown() || !worldState.is(planned.state().getBlock())) {
+            return false;
+        }
+        // Rotates the world back instead of the plan, because a rotation also moves values between properties, for
+        // example from "north" to "east". The named properties are those of the unrotated plan.
+        BlockState unrotated = worldState.rotate(inverse(rotation));
+        return planned.namedProperties().stream()
+                .allMatch(property -> unrotated.getValue(property).equals(planned.state().getValue(property)));
     }
 
     private static Rotation inverse(Rotation rotation) {
