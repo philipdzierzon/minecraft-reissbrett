@@ -2,7 +2,7 @@
 
 Eine Minecraft-Mod, die Spielern hilft, Baupläne exakt umzusetzen. Ein Reißbrett-Block stellt einen Bauplan bereit, zeigt die Materialliste und blendet das Gebäude als teiltransparente Blöcke in die Welt ein. Mit der Blaupause in der Hand wechselt der Spieler Schicht, Phase und Ansicht und sieht unterwegs, was noch zu sammeln ist. Als Bonus setzen angeworbene Baumeister die Blöcke selbst.
 
-Für Minecraft 1.21.1 mit NeoForge 21.1.x. Die Mod ist in Entwicklung, bisher steht nur das Grundgerüst.
+Für Minecraft 1.21.1 mit NeoForge 21.1.x. Die Mod ist in Entwicklung. Bisher gibt es das Reißbrett, die Ghost-Blöcke mit Abgleich und die Blaupause mit Gesamt- und Schichtansicht. Phasen, die Unterwegs-Ansicht und die Baumeister folgen.
 
 ## Bauen
 
