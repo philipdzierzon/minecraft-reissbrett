@@ -12,6 +12,6 @@ Mit einem Beitrag, zum Beispiel einem Pull Request, erklärst du dich mit Folgen
 
 ## Ablauf
 
-- Die Arbeitsregeln stehen in [`CLAUDE.md`](CLAUDE.md), der Plan in [`README.md`](README.md).
+- Die Arbeitsregeln stehen in [`CLAUDE.md`](CLAUDE.md), der Plan in [`docs/implementierungsplan.md`](docs/implementierungsplan.md).
 - Ein Issue, ein Branch, ein Pull Request.
 - `./gradlew build` und `./gradlew runGameTestServer` müssen grün sein.

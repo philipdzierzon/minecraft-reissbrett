@@ -72,6 +72,32 @@ class BlueprintLoaderTest {
         assertEquals(List.of(), messages);
     }
 
+    @Test
+    void subfoldersArePartOfTheId() throws IOException {
+        writeGoodFile();
+        Path nested = Files.createDirectories(folder.resolve("houses/small"));
+        Files.writeString(nested.resolve("hut.json"), TestBlueprints.stoneCubeJson().toString());
+
+        assertEquals(
+                Set.of(GOOD, ResourceLocation.fromNamespaceAndPath("local", "houses/small/hut")),
+                load(folder).keySet());
+        assertEquals(List.of(), messages);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"My Houses/hut.json", "houses/.json"})
+    void invalidPathInSubfolderIsReported(String path) throws IOException {
+        writeGoodFile();
+        Path file = folder.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, TestBlueprints.stoneCubeJson().toString());
+
+        assertEquals(Set.of(GOOD), load(folder).keySet());
+
+        assertEquals(1, messages.size(), messages.toString());
+        assertTrue(messages.get(0).startsWith("ERROR Skipped blueprint file"), messages.get(0));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"", "{", "[]", "{}", "{\"format_version\": 2}", "no json at all"})
     void brokenFileCausesOneErrorAndDoesNotAffectOthers(String content) throws IOException {
