@@ -17,11 +17,12 @@ public final class SitePlacement {
 
     /**
      * Places a blueprint behind a drafting table, with its front towards the table and centered on it. If the width is
-     * even, the center is half a block to the left, as seen by a player in front of the table.
+     * even, the center is half a block to the right, as seen by a player in front of the table.
      *
      * @param boardFacing   where the front of the table points, away from the building
      * @param offset        moves the site along the world axes
-     * @param extraRotation rotates the building around the center of its default footprint, before the offset
+     * @param extraRotation rotates the building before it is placed, so the rotated building keeps the same distance and
+     *                      is centered in the same way. The offset is applied afterwards.
      */
     public static Site compute(
             BlockPos boardPos, Direction boardFacing, Blueprint blueprint, Vec3i offset, Rotation extraRotation) {
@@ -30,24 +31,22 @@ public final class SitePlacement {
         Vec3i size = blueprint.size();
 
         // The footprint as seen from the table: width from left to right, depth away from the table.
-        boolean frontAlongX = blueprint.front().getAxis() == Direction.Axis.Z;
-        int defaultWidth = frontAlongX ? size.getX() : size.getZ();
-        int defaultDepth = frontAlongX ? size.getZ() : size.getX();
-        boolean swapped = extraRotation == Rotation.CLOCKWISE_90 || extraRotation == Rotation.COUNTERCLOCKWISE_90;
-        int width = swapped ? defaultDepth : defaultWidth;
-        int depth = swapped ? defaultWidth : defaultDepth;
+        Rotation rotation = rotationBetween(blueprint.front(), boardFacing).getRotated(extraRotation);
+        boolean swapped = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
+        int sizeX = swapped ? size.getZ() : size.getX();
+        int sizeZ = swapped ? size.getX() : size.getZ();
+        boolean depthAlongX = back.getAxis() == Direction.Axis.X;
+        int width = depthAlongX ? sizeZ : sizeX;
+        int depth = depthAlongX ? sizeX : sizeZ;
 
-        int left = -(width / 2);
-        // Keeps the center of the default footprint. A remaining half block goes away from the table.
-        int near = FRONT_DISTANCE + Math.ceilDiv(defaultDepth - depth, 2);
+        int left = -((width - 1) / 2);
         BlockPos nearLeft = boardPos.below(blueprint.groundLevel())
                 .relative(right, left)
-                .relative(back, near)
+                .relative(back, FRONT_DISTANCE)
                 .offset(offset);
         BlockPos farRight = nearLeft.relative(right, width - 1).relative(back, depth - 1).above(size.getY() - 1);
         BoundingBox bounds = BoundingBox.fromCorners(nearLeft, farRight);
 
-        Rotation rotation = rotationBetween(blueprint.front(), boardFacing).getRotated(extraRotation);
         return new Site(blueprint.id(), origin(bounds, rotation), rotation, bounds);
     }
 

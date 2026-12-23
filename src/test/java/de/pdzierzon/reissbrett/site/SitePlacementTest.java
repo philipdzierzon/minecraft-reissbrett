@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.TestBlueprints;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,19 +52,32 @@ class SitePlacementTest {
         assertEquals(63, site.toWorld(BlockPos.ZERO).getY());
     }
 
-    /** The center of an even width is half a block to the left of a player in front of the table. */
+    /** The center of an even width is half a block to the right of a player in front of the table. */
     @ParameterizedTest
     @CsvSource({
-            "SOUTH, -2, -2,  1, -2",
-            "WEST,   2, -2,  2,  1",
-            "NORTH, -1,  2,  2,  2",
-            "EAST,  -2, -1, -2,  2"
+            "SOUTH, -1, -2,  2, -2",
+            "WEST,   2, -1,  2,  2",
+            "NORTH, -2,  2,  1,  2",
+            "EAST,  -2, -2, -2,  1"
     })
-    void evenWidthIsRoundedToTheLeft(Direction facing, int minX, int minZ, int maxX, int maxZ) {
-        Blueprint row = TestBlueprints.parseCleanly(TestBlueprints.row(
-                "\"minecraft:stone\"", "\"minecraft:dirt\"", "\"minecraft:glass\"", "\"minecraft:clay\""));
+    void evenWidthIsShiftedToTheRight(Direction facing, int minX, int minZ, int maxX, int maxZ) {
+        assertEquals(new BoundingBox(minX, 64, minZ, maxX, 64, maxZ), place(rowOfFour(), facing).bounds());
+    }
 
-        assertEquals(new BoundingBox(minX, 64, minZ, maxX, 64, maxZ), place(row, facing).bounds());
+    /** Wider than deep, so rotating around the center of the footprint would reach the table. */
+    @ParameterizedTest
+    @CsvSource({
+            "SOUTH,  0, -5,  0, -2",
+            "WEST,   2,  0,  5,  0",
+            "NORTH,  0,  2,  0,  5",
+            "EAST,  -5,  0, -2,  0"
+    })
+    void quarterTurnOfAWideBlueprintKeepsTheDistance(Direction facing, int minX, int minZ, int maxX, int maxZ) {
+        for (Rotation turn : List.of(Rotation.CLOCKWISE_90, Rotation.COUNTERCLOCKWISE_90)) {
+            Site site = SitePlacement.compute(BOARD, facing, rowOfFour(), Vec3i.ZERO, turn);
+
+            assertEquals(new BoundingBox(minX, 64, minZ, maxX, 64, maxZ), site.bounds());
+        }
     }
 
     @Test
@@ -95,14 +109,14 @@ class SitePlacementTest {
 
     @ParameterizedTest
     @CsvSource({
-            "SOUTH, CLOCKWISE_90,        -4, -15,  9, -7",
-            "SOUTH, COUNTERCLOCKWISE_90, -4, -15,  9, -7",
+            "SOUTH, CLOCKWISE_90,        -3, -12, 10, -4",
+            "SOUTH, COUNTERCLOCKWISE_90, -3, -12, 10, -4",
             "SOUTH, CLOCKWISE_180,       -1, -17,  7, -4",
-            "WEST,  CLOCKWISE_90,         8,  -9, 16,  4",
-            "NORTH, CLOCKWISE_90,        -3,   3, 10, 11",
-            "EAST,  CLOCKWISE_90,       -10,  -8, -2,  5"
+            "WEST,  CLOCKWISE_90,         5,  -8, 13,  5",
+            "NORTH, CLOCKWISE_90,        -4,   0,  9,  8",
+            "EAST,  CLOCKWISE_90,        -7,  -9,  1,  4"
     })
-    void extraRotationKeepsTheCenterAndOffsetFollowsTheWorldAxes(
+    void offsetIsAppliedAlongTheWorldAxesAfterTheExtraRotation(
             Direction facing, Rotation extraRotation, int minX, int minZ, int maxX, int maxZ) {
         Site site = SitePlacement.compute(BOARD, facing, house(), new Vec3i(3, 0, -2), extraRotation);
 
@@ -152,6 +166,12 @@ class SitePlacementTest {
                         site.plannedState(house, site.toWorld(block.pos())));
             }
         }
+    }
+
+    /** Four blocks wide, one block deep. */
+    private static Blueprint rowOfFour() {
+        return TestBlueprints.parseCleanly(TestBlueprints.row(
+                "\"minecraft:stone\"", "\"minecraft:dirt\"", "\"minecraft:glass\"", "\"minecraft:clay\""));
     }
 
     private static Blueprint house() {
