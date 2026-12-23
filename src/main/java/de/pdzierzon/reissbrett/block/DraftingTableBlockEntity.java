@@ -12,10 +12,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Stores the selected blueprint of a drafting table and how its site differs from the default placement. */
 public final class DraftingTableBlockEntity extends BlockEntity {
@@ -23,12 +25,27 @@ public final class DraftingTableBlockEntity extends BlockEntity {
     private static final String OFFSET_KEY = "offset";
     private static final String EXTRA_ROTATION_KEY = "extra_rotation";
 
+    /** How far away a player can be to use the GUI of the table, in blocks. */
+    private static final double REACH = 8;
+
     private Optional<ResourceLocation> blueprintId = Optional.empty();
     private Vec3i offset = Vec3i.ZERO;
     private Rotation extraRotation = Rotation.NONE;
 
     public DraftingTableBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.DRAFTING_TABLE_ENTITY.get(), pos, state);
+    }
+
+    /**
+     * The table at a position, if there is one and the player is close enough to use it. Messages from clients must use
+     * this, because their content can be anything.
+     */
+    public static Optional<DraftingTableBlockEntity> findInReach(Player player, BlockPos pos) {
+        boolean inReach = player.distanceToSqr(Vec3.atCenterOf(pos)) <= REACH * REACH;
+        return inReach && player.level().isLoaded(pos)
+                && player.level().getBlockEntity(pos) instanceof DraftingTableBlockEntity table
+                ? Optional.of(table)
+                : Optional.empty();
     }
 
     /**

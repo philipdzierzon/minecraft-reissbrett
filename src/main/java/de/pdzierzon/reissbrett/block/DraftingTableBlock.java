@@ -1,14 +1,11 @@
 package de.pdzierzon.reissbrett.block;
 
 import com.mojang.serialization.MapCodec;
-import de.pdzierzon.reissbrett.blueprint.BlueprintManager;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -38,9 +35,18 @@ public final class DraftingTableBlock extends BaseEntityBlock {
     private static final MapCodec<DraftingTableBlock> CODEC = simpleCodec(DraftingTableBlock::new);
     private static final Map<Direction, VoxelShape> SHAPES = createShapes();
 
+    /** Set by the client, so that this class does not have to reference client classes. */
+    private static Consumer<BlockPos> screenOpener = pos -> {
+    };
+
     public DraftingTableBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    /** Only for the client: what to do when the player uses the table at a position. */
+    public static void setScreenOpener(Consumer<BlockPos> opener) {
+        screenOpener = opener;
     }
 
     @Override
@@ -91,25 +97,10 @@ public final class DraftingTableBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level instanceof ServerLevel serverLevel
-                && level.getBlockEntity(pos) instanceof DraftingTableBlockEntity table) {
-            player.displayClientMessage(describeSelection(serverLevel, table), false);
+        if (level.isClientSide) {
+            screenOpener.accept(pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    private static Component describeSelection(ServerLevel level, DraftingTableBlockEntity table) {
-        ResourceLocation id = table.blueprintId().orElse(null);
-        if (id == null) {
-            return Component.translatable("block.reissbrett.drafting_table.no_blueprint");
-        }
-        return BlueprintManager.get(level)
-                .get(id)
-                .map(blueprint -> Component.translatable(
-                        "block.reissbrett.drafting_table.selected_blueprint", blueprint.name()))
-                // The file may be gone since the selection.
-                .orElseGet(() -> Component.translatable(
-                        "block.reissbrett.drafting_table.missing_blueprint", id.toString()));
     }
 
     /** Four legs and the sloped board, approximated by steps that rise towards the back. */

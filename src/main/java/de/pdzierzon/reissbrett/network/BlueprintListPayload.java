@@ -9,7 +9,9 @@ import de.pdzierzon.reissbrett.blueprint.BlueprintParser;
 import de.pdzierzon.reissbrett.blueprint.BlueprintWriter;
 import io.netty.handler.codec.DecoderException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -21,22 +23,27 @@ import net.minecraft.resources.ResourceLocation;
  * Server to client: all blueprints with their content. Replaces what the client knew before.
  *
  * <p>The size of the message is not limited here, because NeoForge splits large packets.
+ *
+ * @param brokenFiles ids of the files that are not valid. A blueprint with such an id is an older version.
  */
-public record BlueprintListPayload(List<Blueprint> blueprints) implements CustomPacketPayload {
+public record BlueprintListPayload(List<Blueprint> blueprints, Set<ResourceLocation> brokenFiles)
+        implements CustomPacketPayload {
     public static final Type<BlueprintListPayload> TYPE = new Type<>(Reissbrett.id("blueprint_list"));
 
     /** Uses the file format, which keeps everything, including block states that are unknown to this game. */
     private static final StreamCodec<FriendlyByteBuf, Blueprint> BLUEPRINT_CODEC =
             StreamCodec.of(BlueprintListPayload::writeBlueprint, BlueprintListPayload::readBlueprint);
 
-    public static final StreamCodec<FriendlyByteBuf, BlueprintListPayload> STREAM_CODEC = BLUEPRINT_CODEC
-            .apply(ByteBufCodecs.list())
-            .map(BlueprintListPayload::new, BlueprintListPayload::blueprints);
+    public static final StreamCodec<FriendlyByteBuf, BlueprintListPayload> STREAM_CODEC = StreamCodec.composite(
+            BLUEPRINT_CODEC.apply(ByteBufCodecs.list()), BlueprintListPayload::blueprints,
+            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.collection(HashSet::new)),
+            payload -> new HashSet<>(payload.brokenFiles()),
+            BlueprintListPayload::new);
 
     public BlueprintListPayload {
         blueprints = List.copyOf(blueprints);
+        brokenFiles = Set.copyOf(brokenFiles);
     }
-
 
     @Override
     public Type<BlueprintListPayload> type() {

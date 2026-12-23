@@ -28,7 +28,8 @@ public final class BlueprintSync {
     }
 
     private static void send(MinecraftServer server, Stream<ServerPlayer> players) {
-        BlueprintListPayload payload = new BlueprintListPayload(List.copyOf(BlueprintManager.get(server).all()));
+        BlueprintManager manager = BlueprintManager.get(server);
+        BlueprintListPayload payload = new BlueprintListPayload(List.copyOf(manager.all()), manager.brokenFiles());
         players
                 // The mock players of GameTests have no channels, sending to them would fail.
                 .filter(player -> player.connection.hasChannel(BlueprintListPayload.TYPE))

@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.pdzierzon.reissbrett.Reissbrett;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.TestBlueprints;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +27,8 @@ class BlueprintListPayloadTest {
     void roundTripKeepsExampleBlueprints() {
         Blueprint stoneCube = TestBlueprints.parseCleanly(TestBlueprints.stoneCubeJson());
         Blueprint logCabin = TestBlueprints.parseCleanly(TestBlueprints.docsJson("kleines_blockhaeuschen"));
-        BlueprintListPayload payload = new BlueprintListPayload(List.of(stoneCube, logCabin));
+        BlueprintListPayload payload = new BlueprintListPayload(
+                List.of(stoneCube, logCabin), Set.of(stoneCube.id(), Reissbrett.id("lost")));
 
         BlueprintListPayload copy = encodeAndDecode(payload);
 
@@ -37,7 +40,7 @@ class BlueprintListPayloadTest {
     void roundTripKeepsUnknownBlockStates() {
         Blueprint blueprint =
                 TestBlueprints.parseSuccessfully(TestBlueprints.row("\"missing_mod:block[a=b]\"")).blueprint();
-        BlueprintListPayload payload = new BlueprintListPayload(List.of(blueprint));
+        BlueprintListPayload payload = new BlueprintListPayload(List.of(blueprint), Set.of());
 
         BlueprintListPayload copy = encodeAndDecode(payload);
 
@@ -47,7 +50,7 @@ class BlueprintListPayloadTest {
 
     @Test
     void roundTripKeepsEmptyList() {
-        BlueprintListPayload payload = new BlueprintListPayload(List.of());
+        BlueprintListPayload payload = new BlueprintListPayload(List.of(), Set.of());
 
         assertEquals(payload, encodeAndDecode(payload));
     }

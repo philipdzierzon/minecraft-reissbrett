@@ -4,10 +4,12 @@ import com.mojang.logging.LogUtils;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintSummary;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
@@ -21,13 +23,16 @@ import org.slf4j.Logger;
 public final class ClientBlueprintCache {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Blueprint> BLUEPRINTS = new LinkedHashMap<>();
+    private static final Set<ResourceLocation> BROKEN_FILES = new HashSet<>();
 
     private ClientBlueprintCache() {
     }
 
     /** All blueprints of the server, ordered by id. */
     public static Collection<BlueprintSummary> summaries() {
-        return BLUEPRINTS.values().stream().map(BlueprintSummary::of).toList();
+        return BLUEPRINTS.values().stream()
+                .map(blueprint -> BlueprintSummary.of(blueprint, isFileBroken(blueprint.id())))
+                .toList();
     }
 
     /**
@@ -38,13 +43,23 @@ public final class ClientBlueprintCache {
         return Optional.ofNullable(BLUEPRINTS.get(id));
     }
 
-    static void replaceAll(List<Blueprint> blueprints) {
-        BLUEPRINTS.clear();
+    /**
+     * Whether the file of a blueprint exists on the server but is not valid. The blueprint is then either an older
+     * version or not available at all.
+     */
+    public static boolean isFileBroken(ResourceLocation id) {
+        return BROKEN_FILES.contains(id);
+    }
+
+    static void replaceAll(List<Blueprint> blueprints, Set<ResourceLocation> brokenFiles) {
+        clear();
+        BROKEN_FILES.addAll(brokenFiles);
         blueprints.forEach(blueprint -> BLUEPRINTS.put(blueprint.id(), blueprint));
         LOGGER.debug("Received {} blueprints from the server", blueprints.size());
     }
 
     static void clear() {
         BLUEPRINTS.clear();
+        BROKEN_FILES.clear();
     }
 }

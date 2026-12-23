@@ -13,7 +13,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -25,8 +27,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 /**
- * Reads all blueprint files from the mod, from datapacks and from the local folder. A file that cannot be used is
- * skipped with exactly one error in the log.
+ * Reads all blueprint files from the mod, from datapacks and from the local folder. A file that cannot be used causes
+ * exactly one error in the log. Its last valid version stays in use if there is one.
  */
 final class BlueprintLoader {
     /** Namespace of the blueprints from the local folder. */
@@ -36,14 +38,24 @@ final class BlueprintLoader {
     private static final FileToIdConverter DATA_FILES = FileToIdConverter.json("reissbrett/blueprint");
     private static final String EXTENSION = ".json";
 
-    private BlueprintLoader() {
+    private final LoadedBlueprints previous;
+    private final Map<ResourceLocation, Blueprint> blueprints = new TreeMap<>();
+    private final Set<ResourceLocation> brokenFiles = new TreeSet<>();
+
+    private BlueprintLoader(LoadedBlueprints previous) {
+        this.previous = previous;
     }
 
-    /** Returns the usable blueprints, ordered by id. */
-    static Map<ResourceLocation, Blueprint> load(ResourceManager resources, Path localFolder) {
-        Map<ResourceLocation, Blueprint> blueprints = new TreeMap<>();
+    /** @param previous result of the last time, provides the replacement for files that have become broken */
+    static LoadedBlueprints load(ResourceManager resources, Path localFolder, LoadedBlueprints previous) {
+        BlueprintLoader loader = new BlueprintLoader(previous);
+        loader.readAll(resources, localFolder);
+        return new LoadedBlueprints(loader.blueprints, loader.brokenFiles);
+    }
+
+    private void readAll(ResourceManager resources, Path localFolder) {
         DATA_FILES.listMatchingResources(resources).forEach((file, resource) ->
-                read(blueprints, DATA_FILES.fileToId(file), resource::openAsReader));
+                read(DATA_FILES.fileToId(file), resource::openAsReader));
         for (Path file : listLocalFiles(localFolder)) {
             ResourceLocation id = localId(file);
             if (id == null) {
@@ -53,9 +65,8 @@ final class BlueprintLoader {
                 continue;
             }
             Path fullPath = localFolder.resolve(file);
-            read(blueprints, id, () -> Files.newBufferedReader(fullPath, StandardCharsets.UTF_8));
+            read(id, () -> Files.newBufferedReader(fullPath, StandardCharsets.UTF_8));
         }
-        return Collections.unmodifiableMap(blueprints);
     }
 
     /** Returns null if the path is not a valid id. */
@@ -93,24 +104,38 @@ final class BlueprintLoader {
         return files;
     }
 
-    private static void read(Map<ResourceLocation, Blueprint> blueprints, ResourceLocation id, Source source) {
+    /** Reads one file. If there are several with the same id, the last one counts, even if it is broken. */
+    private void read(ResourceLocation id, Source source) {
         try (BufferedReader reader = source.open()) {
             switch (BlueprintParser.parse(id, JsonParser.parseReader(reader), BuiltInRegistries.BLOCK.asLookup())) {
                 case BlueprintParseResult.Success(Blueprint blueprint, List<String> warnings) -> {
                     warnings.forEach(LOGGER::warn);
+                    brokenFiles.remove(id);
                     if (blueprints.put(id, blueprint) != null) {
                         LOGGER.warn("Blueprint {}: the local file replaces the one from a datapack", id);
                     }
                 }
-                case BlueprintParseResult.Failure(String error) -> LOGGER.error("Skipped: {}", error);
+                case BlueprintParseResult.Failure(String error) -> reportBroken(id, error);
             }
         } catch (JsonIOException e) {
-            LOGGER.error("Skipped: Blueprint {}: could not be read as UTF-8 text: {}", id, e.getMessage());
+            reportBroken(id, "Blueprint " + id + ": could not be read as UTF-8 text: " + e.getMessage());
         } catch (JsonParseException e) {
-            LOGGER.error("Skipped: Blueprint {}: not valid JSON: {}", id, e.getMessage());
+            reportBroken(id, "Blueprint " + id + ": not valid JSON: " + e.getMessage());
         } catch (IOException | RuntimeException e) {
             // Whatever is wrong with this file must not affect the others.
-            LOGGER.error("Skipped: Blueprint {}: could not be read: {}", id, e.toString());
+            reportBroken(id, "Blueprint " + id + ": could not be read: " + e);
+        }
+    }
+
+    private void reportBroken(ResourceLocation id, String error) {
+        brokenFiles.add(id);
+        Blueprint lastValid = previous.blueprints().get(id);
+        if (lastValid == null) {
+            blueprints.remove(id);
+            LOGGER.error("Skipped: {}", error);
+        } else {
+            blueprints.put(id, lastValid);
+            LOGGER.error("Kept the last valid version: {}", error);
         }
     }
 

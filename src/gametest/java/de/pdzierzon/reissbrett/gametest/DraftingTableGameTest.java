@@ -8,6 +8,7 @@ import de.pdzierzon.reissbrett.block.ModBlocks;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintManager;
 import de.pdzierzon.reissbrett.item.ModItems;
+import de.pdzierzon.reissbrett.network.SelectBlueprintPayload;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -101,20 +103,55 @@ public final class DraftingTableGameTest {
         helper.succeed();
     }
 
+    /** The GUI opens on the client only, so the server must neither fail nor change anything. */
     @GameTest(template = "empty")
-    public static void usingTheTableWorksWithAndWithoutBlueprint(GameTestHelper helper) {
+    public static void usingTheTableKeepsAMissingBlueprint(GameTestHelper helper) {
         DraftingTableBlockEntity table = placeTable(helper);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ResourceLocation missing = Reissbrett.id("missing");
-
-        helper.useBlock(POS, player);
-        table.setBlueprintId(Optional.of(STONE_CUBE));
-        helper.useBlock(POS, player);
         table.setBlueprintId(Optional.of(missing));
-        helper.useBlock(POS, player);
+
+        helper.useBlock(POS, helper.makeMockPlayer(GameType.SURVIVAL));
 
         helper.assertValueEqual(table.blueprintId(), Optional.of(missing), "a missing blueprint stays selected");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void payloadSelectsAndRemovesTheBlueprint(GameTestHelper helper) {
+        DraftingTableBlockEntity table = placeTable(helper);
+        Player player = playerAt(helper, 7.9);
+
+        new SelectBlueprintPayload(table.getBlockPos(), Optional.of(STONE_CUBE)).handle(player);
+        helper.assertValueEqual(table.blueprintId(), Optional.of(STONE_CUBE), "selected blueprint");
+
+        new SelectBlueprintPayload(table.getBlockPos(), Optional.empty()).handle(player);
+        helper.assertValueEqual(table.blueprintId(), Optional.empty(), "blueprint after removal");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void invalidPayloadsChangeNothing(GameTestHelper helper) {
+        DraftingTableBlockEntity table = placeTable(helper);
+        table.setBlueprintId(Optional.of(STONE_CUBE));
+        BlockPos pos = table.getBlockPos();
+
+        new SelectBlueprintPayload(pos, Optional.of(Reissbrett.id("missing"))).handle(playerAt(helper, 1));
+        helper.assertValueEqual(table.blueprintId(), Optional.of(STONE_CUBE), "blueprint after an unknown id");
+
+        new SelectBlueprintPayload(pos, Optional.empty()).handle(playerAt(helper, 8.1));
+        helper.assertValueEqual(table.blueprintId(), Optional.of(STONE_CUBE), "blueprint after a distant player");
+
+        // No table there, and far outside of the loaded world. Both must not fail.
+        new SelectBlueprintPayload(pos.above(), Optional.of(STONE_CUBE)).handle(playerAt(helper, 1));
+        new SelectBlueprintPayload(pos.offset(1_000_000, 0, 0), Optional.empty()).handle(playerAt(helper, 1));
+        helper.succeed();
+    }
+
+    /** A player at a distance from the center of the table. */
+    private static Player playerAt(GameTestHelper helper, double distance) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(Vec3.atCenterOf(helper.absolutePos(POS)).add(0, distance, 0));
+        return player;
     }
 
     @GameTest(template = "empty")

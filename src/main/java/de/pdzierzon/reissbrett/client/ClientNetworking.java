@@ -23,6 +23,7 @@ final class ClientNetworking {
     @SubscribeEvent
     static void registerPayloads(RegisterPayloadHandlersEvent event) {
         ModPayloads.registerToClient(
-                event, (payload, context) -> ClientBlueprintCache.replaceAll(payload.blueprints()));
+                event, (payload, context) ->
+                        ClientBlueprintCache.replaceAll(payload.blueprints(), payload.brokenFiles()));
     }
 }
