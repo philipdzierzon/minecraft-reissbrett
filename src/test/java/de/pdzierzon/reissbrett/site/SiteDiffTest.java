@@ -10,6 +10,7 @@ import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.TestBlueprints;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,6 +112,54 @@ class SiteDiffTest {
 
         assertCounts(Map.of(BlockStatus.MISSING, 2, BlockStatus.EMPTY, 1), diff);
         assertThrows(IllegalArgumentException.class, () -> diff.statusAt(site.origin().below()));
+    }
+
+    /** On a flat meadow only the planned blocks have to replace the ground, the garden can stay as it is. */
+    @ParameterizedTest
+    @EnumSource(Rotation.class)
+    void groundDoesNotObstructEmptyCellsBelowGroundLevel(Rotation rotation) {
+        Blueprint house = TestBlueprints.parseCleanly(TestBlueprints.docsJson("kleines_blockhaeuschen"));
+        Site site = place(house, rotation);
+        int groundY = site.bounds().minY() + 1;
+        BlockPos.betweenClosedStream(site.bounds())
+                .filter(pos -> pos.getY() < groundY)
+                .forEach(pos -> set(pos, Blocks.GRASS_BLOCK));
+
+        SiteDiff diff = compute(house, site);
+        assertEquals(0, diff.count(BlockStatus.OBSTRUCTED));
+        // The four cells of the dirt path only need a shovel.
+        assertEquals(4, diff.count(BlockStatus.WRONG_STATE));
+        assertEquals(55, diff.count(BlockStatus.WRONG_BLOCK));
+
+        BlockPos emptyAboveGround = BlockPos.betweenClosedStream(site.bounds())
+                .filter(pos -> pos.getY() == groundY && diff.statusAt(pos) == BlockStatus.EMPTY)
+                .findFirst().orElseThrow().immutable();
+        set(emptyAboveGround, Blocks.DIRT);
+        assertEquals(BlockStatus.OBSTRUCTED, compute(house, site).statusAt(emptyAboveGround));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Rotation.class)
+    void existingDirtIsUsed(Rotation rotation) {
+        Blueprint blueprint = TestBlueprints.parseCleanly(TestBlueprints.row(
+                "\"minecraft:dirt\"", "{\"state\": \"minecraft:dirt_path\", \"item\": \"minecraft:dirt\"}"));
+        Site site = place(blueprint, rotation);
+        BlockPos dirt = site.toWorld(BlockPos.ZERO);
+        BlockPos path = site.toWorld(new BlockPos(1, 0, 0));
+        assertCounts(Map.of(BlockStatus.MISSING, 2), compute(blueprint, site));
+
+        for (Block ground : List.of(Blocks.DIRT, Blocks.GRASS_BLOCK)) {
+            set(dirt, ground);
+            set(path, ground);
+            assertEquals(BlockStatus.CORRECT, compute(blueprint, site).statusAt(dirt));
+            assertEquals(BlockStatus.WRONG_STATE, compute(blueprint, site).statusAt(path));
+        }
+        set(path, Blocks.DIRT_PATH);
+        assertCounts(Map.of(BlockStatus.CORRECT, 2), compute(blueprint, site));
+
+        set(dirt, Blocks.STONE);
+        set(path, Blocks.STONE);
+        assertCounts(Map.of(BlockStatus.WRONG_BLOCK, 2), compute(blueprint, site));
     }
 
     @ParameterizedTest

@@ -5,6 +5,7 @@ import de.pdzierzon.reissbrett.blueprint.PaletteEntry;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -57,9 +58,13 @@ public record Site(ResourceLocation blueprintId, BlockPos origin, Rotation rotat
 
     /**
      * Whether the world has the planned block at a position of this site. Only the block and the properties named in the
-     * blueprint have to match. Never true for unknown blocks.
+     * blueprint have to match. A grass block also counts as dirt, because grass grows on dirt by itself. Never true for
+     * unknown blocks.
      */
     public boolean isBuilt(PaletteEntry planned, BlockState worldState) {
+        if (!planned.isUnknown() && planned.state().is(Blocks.DIRT) && worldState.is(Blocks.GRASS_BLOCK)) {
+            return true;
+        }
         if (planned.isUnknown() || !worldState.is(planned.state().getBlock())) {
             return false;
         }
