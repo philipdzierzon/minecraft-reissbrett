@@ -31,7 +31,7 @@ import org.slf4j.Logger;
  * exactly one error in the log. Its last valid version stays in use if there is one.
  */
 final class BlueprintLoader {
-    /** Namespace of the blueprints from the local folder. */
+    /** Namespace of the blueprints from the local folder. Not allowed in datapacks, so that ids cannot collide. */
     static final String LOCAL_NAMESPACE = "local";
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -54,8 +54,19 @@ final class BlueprintLoader {
     }
 
     private void readAll(ResourceManager resources, Path localFolder) {
-        DATA_FILES.listMatchingResources(resources).forEach((file, resource) ->
-                read(DATA_FILES.fileToId(file), resource::openAsReader));
+        DATA_FILES.listMatchingResources(resources).forEach((file, resource) -> {
+            ResourceLocation id = DATA_FILES.fileToId(file);
+            if (id.getNamespace().equals(LOCAL_NAMESPACE)) {
+                brokenFiles.add(id);
+                LOGGER.error(
+                        "Skipped: Blueprint {} from datapack {}: the namespace '{}' is reserved for the config folder",
+                        id,
+                        resource.sourcePackId(),
+                        LOCAL_NAMESPACE);
+            } else {
+                read(id, resource::openAsReader);
+            }
+        });
         for (Path file : listLocalFiles(localFolder)) {
             ResourceLocation id = localId(file);
             if (id == null) {
@@ -104,16 +115,14 @@ final class BlueprintLoader {
         return files;
     }
 
-    /** Reads one file. If there are several with the same id, the last one counts, even if it is broken. */
+    /** Reads one file. */
     private void read(ResourceLocation id, Source source) {
         try (BufferedReader reader = source.open()) {
             switch (BlueprintParser.parse(id, JsonParser.parseReader(reader), BuiltInRegistries.BLOCK.asLookup())) {
                 case BlueprintParseResult.Success(Blueprint blueprint, List<String> warnings) -> {
                     warnings.forEach(LOGGER::warn);
                     brokenFiles.remove(id);
-                    if (blueprints.put(id, blueprint) != null) {
-                        LOGGER.warn("Blueprint {}: the local file replaces the one from a datapack", id);
-                    }
+                    blueprints.put(id, blueprint);
                 }
                 case BlueprintParseResult.Failure(String error) -> reportBroken(id, error);
             }
@@ -131,7 +140,6 @@ final class BlueprintLoader {
         brokenFiles.add(id);
         Blueprint lastValid = previous.blueprints().get(id);
         if (lastValid == null) {
-            blueprints.remove(id);
             LOGGER.error("Skipped: {}", error);
         } else {
             blueprints.put(id, lastValid);
