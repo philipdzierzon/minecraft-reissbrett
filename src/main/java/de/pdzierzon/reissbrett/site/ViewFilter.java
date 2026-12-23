@@ -18,9 +18,7 @@ public final class ViewFilter {
         return switch (view.mode()) {
             case ALL -> true;
             // Mistakes in finished layers stay visible, otherwise players would build on top of them.
-            case LAYER -> layer == view.layer()
-                    ? status.isPlanned()
-                    : layer < view.layer() && status.isPlanned() && status.isDeviation();
+            case LAYER -> layer == view.layer() || layer < view.layer() && status.isDeviation();
         };
     }
 }

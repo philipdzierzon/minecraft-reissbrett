@@ -18,11 +18,6 @@ public enum BlockStatus {
     /** Nothing is planned, and the world has air, something replaceable or the ground that the site stands in. */
     EMPTY;
 
-    /** Whether the blueprint has a block here. */
-    public boolean isPlanned() {
-        return this != OBSTRUCTED && this != EMPTY;
-    }
-
     /** Whether the world has a block here that must be removed or changed. */
     public boolean isDeviation() {
         return this == WRONG_STATE || this == WRONG_BLOCK || this == OBSTRUCTED;
