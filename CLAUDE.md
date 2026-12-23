@@ -1,6 +1,6 @@
 # Arbeitsregeln für dieses Repository
 
-Mod „Reißbrett“ für Minecraft 1.21.1 auf NeoForge 21.1.x, Java 21, Build mit ModDevGradle. Überblick und Annahmen stehen in `README.md`, das Bauplan-Format in `docs/bauplan-format.md`.
+Mod „Reißbrett“ für Minecraft 1.21.1 auf NeoForge 21.1.x, Java 21, Build mit ModDevGradle. Überblick und Annahmen stehen in `docs/implementierungsplan.md`, das Bauplan-Format in `docs/bauplan-format.md`.
 
 ## Ablauf
 
@@ -9,7 +9,7 @@ Mod „Reißbrett“ für Minecraft 1.21.1 auf NeoForge 21.1.x, Java 21, Build m
 - Ein Issue ist fertig, wenn alle Akzeptanzkriterien erfüllt sind, `./gradlew build` und `./gradlew runGameTestServer` grün sind und die manuellen Testschritte in `docs/testprotokoll.md` als „offen, wartet auf Test im Spiel“ eingetragen sind.
 - Issues mit dem Wort **Haltepunkt** im Titel: Baue das Jar, fasse zusammen, was zu testen ist, und halte an. Arbeite erst nach Rückmeldung weiter.
 - Du kannst das Spielfenster nicht sehen. Alles Sichtbare (Rendering, GUI, HUD) prüft der Mensch. Sichere deshalb so viel Logik wie möglich über Unit-Tests und GameTests ab und halte Rendering-Code dünn.
-- Wenn eine Anforderung unklar ist oder einer Annahme aus `README.md` widerspricht: nachfragen, nicht raten.
+- Wenn eine Anforderung unklar ist oder einer Annahme aus `docs/implementierungsplan.md` widerspricht: nachfragen, nicht raten.
 
 ## Befehle
 

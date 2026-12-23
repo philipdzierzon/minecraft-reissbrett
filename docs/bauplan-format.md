@@ -7,9 +7,9 @@ Ein Bauplan ist eine JSON-Datei in UTF-8. Beispiele liegen in `docs/blueprints/`
 | Quelle | Pfad | ID |
 |---|---|---|
 | Mod und Datapacks | `data/<namespace>/reissbrett/blueprint/<pfad>.json` | `<namespace>:<pfad>` |
-| Lokaler Ordner | `config/reissbrett/blueprints/<name>.json` | `local:<name>` |
+| Lokaler Ordner, auch Unterordner | `config/reissbrett/blueprints/<pfad>.json` | `local:<pfad>` |
 
-Dateinamen bestehen aus `a-z`, `0-9`, `_`, `-`, `/`. Bei gleicher ID gewinnt das Datapack mit der höheren Priorität, wie bei Vanilla-Ressourcen.
+Dateinamen bestehen aus `a-z`, `0-9`, `_`, `-`, `/`. Bei gleicher ID gewinnt das Datapack mit der höheren Priorität, wie bei Vanilla-Ressourcen. Der lokale Ordner hat Vorrang vor allen Datapacks.
 
 ## Koordinaten
 
