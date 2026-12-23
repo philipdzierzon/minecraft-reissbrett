@@ -9,9 +9,9 @@ Ein Bauplan ist eine JSON-Datei in UTF-8. Beispiele liegen in `docs/blueprints/`
 | Mod und Datapacks | `data/<namespace>/reissbrett/blueprint/<pfad>.json` | `<namespace>:<pfad>` |
 | Lokaler Ordner, auch Unterordner | `config/reissbrett/blueprints/<pfad>.json` | `local:<pfad>` |
 
-Dateinamen bestehen aus `a-z`, `0-9`, `_`, `-`, `/`. Bei gleicher ID gewinnt das Datapack mit der höheren Priorität, wie bei Vanilla-Ressourcen. Der lokale Ordner hat Vorrang vor allen Datapacks.
+Dateinamen bestehen aus `a-z`, `0-9`, `_`, `-`, `/`. Bei gleicher ID gewinnt das Datapack mit der höheren Priorität, wie bei Vanilla-Ressourcen. Der Namensraum `local` ist für den lokalen Ordner reserviert, deshalb können sich lokale Baupläne und Datapacks nicht überschneiden. Baupläne eines Datapacks unter `local` werden abgelehnt, jedes Datapack nutzt einen eigenen Namensraum.
 
-Ist eine Datei beim Neuladen (`/reissbrett reload` oder `/reload`) nicht mehr gültig, gilt bis zum Neustart ihre letzte gültige Fassung weiter, und das Reißbrett weist darauf hin. Eine verdrängte Datei mit gleicher ID springt nicht ein. Eine gelöschte Datei entfernt den Bauplan.
+Ist eine Datei beim Neuladen (`/reissbrett reload` oder `/reload`) nicht mehr gültig, gilt bis zum Neustart ihre letzte gültige Fassung weiter, und das Reißbrett weist darauf hin. Eine gelöschte Datei entfernt den Bauplan. Eine kaputte Datei ohne gültige Fassung steht in der Liste am Reißbrett als „Datei kaputt“ und ist nicht wählbar.
 
 ## Koordinaten
 

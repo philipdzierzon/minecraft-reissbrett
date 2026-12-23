@@ -10,8 +10,16 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.CloseableResourceManager;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
@@ -74,6 +82,32 @@ class BlueprintLoaderTest {
         assertEquals(27, blueprints.get(GOOD).blockCount());
         assertEquals("Steinwürfel", blueprints.get(GOOD).name().getString());
         assertEquals(List.of(), messages);
+    }
+
+    @Test
+    void datapacksCannotUseTheNamespaceOfTheLocalFolder(@TempDir Path pack) throws IOException {
+        writeGoodFile();
+        for (String file : List.of("local/reissbrett/blueprint/good", "local/reissbrett/blueprint/other",
+                "my_pack/reissbrett/blueprint/good")) {
+            Path path = pack.resolve("data/" + file + ".json");
+            Files.createDirectories(path.getParent());
+            Files.writeString(path, TestBlueprints.row("\"minecraft:dirt\"").toString());
+        }
+        PackLocationInfo info =
+                new PackLocationInfo("test_pack", Component.literal("Test"), PackSource.DEFAULT, Optional.empty());
+
+        LoadedBlueprints loaded;
+        try (CloseableResourceManager resources = new MultiPackResourceManager(
+                PackType.SERVER_DATA, List.of(new PathPackResources(info, pack)))) {
+            loaded = BlueprintLoader.load(resources, folder, LoadedBlueprints.EMPTY);
+        }
+
+        assertEquals(
+                Set.of(GOOD, ResourceLocation.fromNamespaceAndPath("my_pack", "good")), loaded.blueprints().keySet());
+        assertEquals(27, loaded.blueprints().get(GOOD).blockCount());
+        assertEquals(Set.of(ResourceLocation.fromNamespaceAndPath("local", "other")), loaded.brokenFiles());
+        assertEquals(2, messages.size(), messages.toString());
+        assertTrue(messages.stream().allMatch(message -> message.contains("test_pack")), messages.toString());
     }
 
     @Test

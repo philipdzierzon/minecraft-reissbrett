@@ -21,7 +21,7 @@
   "gui.reissbrett.drafting_table.materials": "Materials",
   "gui.reissbrett.drafting_table.materials.none": "No materials needed",
   "gui.reissbrett.drafting_table.materials.optional": "Optional",
-  "gui.reissbrett.drafting_table.notice.broken": "The file of this blueprint is broken. There is no older version left. The server log names the error.",
+  "gui.reissbrett.drafting_table.notice.broken": "The file of this blueprint is broken. There is no older version. The server log names the error.",
   "gui.reissbrett.drafting_table.notice.missing": "This blueprint is not loaded. The selection is kept and works again once the blueprint is back.",
   "gui.reissbrett.drafting_table.notice.outdated": "The file of this blueprint is broken. You see an old version. The server log names the error.",
   "gui.reissbrett.drafting_table.search": "Search",

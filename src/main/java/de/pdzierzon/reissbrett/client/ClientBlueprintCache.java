@@ -4,12 +4,14 @@ import com.mojang.logging.LogUtils;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintSummary;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
@@ -23,7 +25,7 @@ import org.slf4j.Logger;
 public final class ClientBlueprintCache {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Blueprint> BLUEPRINTS = new LinkedHashMap<>();
-    private static final Set<ResourceLocation> BROKEN_FILES = new HashSet<>();
+    private static final SortedSet<ResourceLocation> BROKEN_FILES = new TreeSet<>();
 
     private ClientBlueprintCache() {
     }
@@ -49,6 +51,11 @@ public final class ClientBlueprintCache {
      */
     public static boolean isFileBroken(ResourceLocation id) {
         return BROKEN_FILES.contains(id);
+    }
+
+    /** Ids of all blueprints whose file is not valid, ordered. Some of them still have an older version. */
+    public static SortedSet<ResourceLocation> brokenFiles() {
+        return Collections.unmodifiableSortedSet(BROKEN_FILES);
     }
 
     static void replaceAll(List<Blueprint> blueprints, Set<ResourceLocation> brokenFiles) {
