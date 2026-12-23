@@ -12,8 +12,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /** Keeps the sites and their ghost blocks up to date while the client is in a level. */
 @EventBusSubscriber(modid = Reissbrett.MOD_ID, value = Dist.CLIENT)
 final class ClientSiteUpdates {
-    /** How often the sites are compared with the world. A quarter of a second is hardly noticeable. */
-    private static final int COMPARE_INTERVAL_TICKS = 5;
+    /** How often the sites are compared with the world. Changes are visible after half a second at the latest. */
+    private static final int COMPARE_INTERVAL_TICKS = 10;
 
     private static int ticks;
 

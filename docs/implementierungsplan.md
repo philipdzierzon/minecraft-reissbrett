@@ -138,6 +138,7 @@ Dein Wunsch: Der Quellcode bleibt offen, niemand außer dir darf das Projekt kom
 - `CLAUDE.md`: Arbeitsregeln für Claude Code.
 - `docs/bauplan-format.md`: Spezifikation des Bauplan-Formats, Version 1.
 - `docs/blueprints/stone_cube.json`: der Steinwürfel für den PoC.
+- `docs/blueprints/abgleich_test.json`: zwei Eichenstämme mit Lücke, zum Prüfen von „falsche Ausrichtung“ und „im Weg“.
 - `docs/blueprints/kleines_blockhaeuschen.json`: dein Haus als Bauplan, mit 5 Phasen, 9 Schichten und 329 Blöcken.
 
 Die Issues 001 bis 028 liegen als [GitHub-Issues](https://github.com/philipdzierzon/minecraft-reissbrett/issues) im Repository, die GitHub-Nummern stimmen mit den Plannummern überein.
