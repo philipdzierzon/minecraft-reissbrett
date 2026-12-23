@@ -57,7 +57,10 @@ public record GhostScene(List<GhostBlock> blocks) {
             } else if (status.isDeviation()) {
                 // Encloses a real block, so its sides can be seen even next to other ghost blocks.
                 BlockState state = displayState(blueprint.paletteEntry(block), site);
-                boolean inCube = status == BlockStatus.WRONG_BLOCK
+                // With a different item, the real block can be larger than the planned one, like dirt for a dirt path.
+                boolean otherShape = status == BlockStatus.WRONG_BLOCK
+                        || blueprint.paletteEntry(block).item().isPresent();
+                boolean inCube = otherShape
                         && !state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
                 blocks.add(new GhostBlock(pos, state, status, ALL_FACES, inCube));
             }

@@ -6,7 +6,10 @@ import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.PaletteEntry;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -27,12 +30,14 @@ public final class SiteDiff {
     }
 
     /**
-     * Compares all positions within the bounds of a site with the world. The ground below is not checked.
+     * Compares all positions within the bounds of a site with the world. The ground below is not checked. Empty cells
+     * below the ground level of the blueprint are never obstructed, because the ground there can stay.
      *
      * @param blueprint the blueprint the site was computed for
      */
     public static SiteDiff compute(Site site, Blueprint blueprint, BlockGetter world) {
         BoundingBox bounds = site.bounds();
+        int groundY = bounds.minY() + blueprint.groundLevel();
         BlockStatus[] statuses = new BlockStatus[bounds.getXSpan() * bounds.getYSpan() * bounds.getZSpan()];
         for (BlueprintBlock block : blueprint.blocks()) {
             BlockPos pos = site.toWorld(block.pos());
@@ -43,7 +48,8 @@ public final class SiteDiff {
                 bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
             int cell = cell(bounds, pos);
             if (statuses[cell] == null) {
-                statuses[cell] = isReplaceable(world.getBlockState(pos)) ? BlockStatus.EMPTY : BlockStatus.OBSTRUCTED;
+                boolean free = pos.getY() < groundY || isReplaceable(world.getBlockState(pos));
+                statuses[cell] = free ? BlockStatus.EMPTY : BlockStatus.OBSTRUCTED;
             }
         }
         return new SiteDiff(bounds, statuses);
@@ -70,7 +76,17 @@ public final class SiteDiff {
         if (!planned.isUnknown() && worldState.is(planned.state().getBlock())) {
             return BlockStatus.WRONG_STATE;
         }
+        if (isMaterialOf(planned, worldState)) {
+            return BlockStatus.WRONG_STATE;
+        }
         return isReplaceable(worldState) ? BlockStatus.MISSING : BlockStatus.WRONG_BLOCK;
+    }
+
+    /** Whether the world already has what the blueprint tells to place first, for example dirt for a dirt path. */
+    private static boolean isMaterialOf(PaletteEntry planned, BlockState worldState) {
+        Block placed = worldState.is(Blocks.GRASS_BLOCK) ? Blocks.DIRT : worldState.getBlock();
+        return !worldState.isAir()
+                && planned.item().filter(BuiltInRegistries.ITEM.getKey(placed.asItem())::equals).isPresent();
     }
 
     private static boolean isReplaceable(BlockState worldState) {
