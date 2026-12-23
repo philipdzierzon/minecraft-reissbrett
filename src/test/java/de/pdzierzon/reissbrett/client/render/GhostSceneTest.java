@@ -116,6 +116,18 @@ class GhostSceneTest {
         assertTrue(compute(blueprint, site, new TestWorld()).values().stream().noneMatch(GhostBlock::inCube));
     }
 
+    /** A dirt path is lower than dirt, so it would be hidden within it. */
+    @Test
+    void dirtForAPathIsInACube() {
+        Blueprint blueprint = TestBlueprints.parseCleanly(
+                TestBlueprints.row("{\"state\": \"minecraft:dirt_path\", \"item\": \"minecraft:dirt\"}"));
+        Site site = place(blueprint, Direction.SOUTH);
+        BlockPos pos = site.toWorld(BlockPos.ZERO);
+        world.set(pos, Blocks.DIRT.defaultBlockState());
+
+        assertTrue(compute(blueprint, site).get(pos).inCube());
+    }
+
     @Test
     void blockInTheWayIsMarkedInAllDirections() {
         Blueprint logs = TestBlueprints.parseCleanly(TestBlueprints.docsJson("abgleich_test"));
