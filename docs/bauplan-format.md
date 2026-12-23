@@ -106,12 +106,16 @@ Der Parser lehnt einen Bauplan ab, wenn:
 - eine Position mehrfach vorkommt, auch über Phasen hinweg,
 - ein Palette-Index nicht existiert,
 - eine Phasen-ID doppelt ist oder keine Phase existiert,
-- ein `layers[].y` außerhalb der Höhe liegt oder doppelt vorkommt.
+- ein `layers[].y` außerhalb der Höhe liegt oder doppelt vorkommt,
+- ein Wert den falschen Typ hat oder außerhalb des erlaubten Bereichs liegt (`size`, `front`, `ground_level`, `phases[].id`, `item_count`),
+- ein Blockzustand falsch geschrieben ist (zum Beispiel fehlende Klammer), NBT enthält oder Luft ist.
 
 Der Parser warnt, lädt aber, wenn:
 
-- ein Blockzustand unbekannt ist (zum Beispiel aus einer nicht installierten Mod). Der Block wird als Platzhalter „Unbekannter Block“ dargestellt und in der Materialliste mit seiner ID geführt.
-- die Normalisierung auf `[0, 0, 0]` nicht stimmt oder `size` größer ist als nötig.
+- ein Block, eine Eigenschaft oder ihr Wert unbekannt ist (zum Beispiel aus einer nicht installierten Mod). Der Block wird als Platzhalter „Unbekannter Block“ dargestellt und in der Materialliste mit seiner ID geführt.
+- die Normalisierung auf `[0, 0, 0]` nicht stimmt oder `size` größer ist als nötig,
+- das Item unter `item` unbekannt ist,
+- der Bauplan keine Blöcke enthält.
 
 Fehlermeldungen nennen immer Bauplan-ID, Feld und Grund.
 

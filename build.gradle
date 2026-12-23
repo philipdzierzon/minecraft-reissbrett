@@ -95,6 +95,13 @@ tasks.named('test', Test).configure {
     useJUnitPlatform()
 }
 
+// Makes the example blueprints from the documentation available to the unit tests.
+tasks.named('processTestResources', ProcessResources).configure {
+    from('docs/blueprints') {
+        into 'blueprints'
+    }
+}
+
 // Expands the declared properties in src/main/templates. A missing property results in an error.
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [
