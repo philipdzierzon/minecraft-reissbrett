@@ -1,0 +1,188 @@
+{
+  "format_version": 1,
+  "name": "Kleines Blockhäuschen",
+  "description": "7 × 7 Blöcke, mit Galerie unterm Dach, Vordach und Vorgarten.",
+  "author": "Claude",
+  "size": [9, 9, 14],
+  "front": "south",
+  "ground_level": 1,
+  "palette": [
+    "minecraft:stone_bricks",
+    "minecraft:oak_planks",
+    {
+      "state": "minecraft:dirt_path",
+      "item": "minecraft:dirt",
+      "hint": "Erde setzen und mit der Schaufel zum Trampelpfad klopfen."
+    },
+    "minecraft:spruce_log[axis=y]",
+    "minecraft:cobblestone",
+    "minecraft:barrel[facing=up]",
+    "minecraft:ladder[facing=south]",
+    "minecraft:furnace[facing=south]",
+    "minecraft:oak_stairs[facing=north,half=bottom]",
+    "minecraft:crafting_table",
+    "minecraft:spruce_log[axis=x]",
+    "minecraft:oak_fence",
+    "minecraft:oak_stairs[facing=south,half=bottom]",
+    "minecraft:spruce_door[facing=north,half=lower,hinge=left,open=false]",
+    "minecraft:spruce_trapdoor[facing=west,half=bottom,open=true]",
+    "minecraft:dirt",
+    "minecraft:spruce_trapdoor[facing=east,half=bottom,open=true]",
+    "minecraft:spruce_trapdoor[facing=south,half=bottom,open=true]",
+    "minecraft:oak_fence_gate[facing=south,open=false]",
+    "minecraft:glass_pane",
+    "minecraft:oak_pressure_plate",
+    "minecraft:wall_torch[facing=north]",
+    "minecraft:spruce_door[facing=north,half=upper,hinge=left,open=false]",
+    {
+      "state": "minecraft:poppy",
+      "optional": true
+    },
+    "minecraft:wall_torch[facing=south]",
+    {
+      "state": "minecraft:dandelion",
+      "optional": true
+    },
+    "minecraft:torch",
+    "minecraft:stone_brick_stairs[facing=east,half=bottom]",
+    "minecraft:stone_brick_stairs[facing=west,half=bottom]",
+    "minecraft:spruce_stairs[facing=east,half=bottom]",
+    "minecraft:spruce_stairs[facing=west,half=bottom]",
+    "minecraft:spruce_log[axis=z]",
+    "minecraft:oak_slab[type=top]",
+    "minecraft:spruce_slab[type=bottom]",
+    "minecraft:chest[facing=east]",
+    "minecraft:stone_brick_slab[type=bottom]",
+    {
+      "state": "minecraft:campfire[lit=true]",
+      "hint": "Zündet keine Nachbarblöcke an, dient als Schornsteinrauch."
+    }
+  ],
+  "layers": [
+    {
+      "y": 0,
+      "name": "Boden",
+      "description": "Den Grundriss eine Schicht tief ausheben. Ring aus Steinziegeln, innen Eichenbretter, vor der Tür die Terrasse."
+    },
+    {
+      "y": 1,
+      "name": "Sockel und Möbel",
+      "description": "Vier Eckstämme, dazwischen Bruchstein. Tür in die Mitte. Ofen hinten rechts, Werkbank davor, links ein Esstisch aus Zaun und Druckplatte."
+    },
+    {
+      "y": 2,
+      "name": "Fenster",
+      "description": "Eichenbretter und Glasscheiben. Falltüren neben die Seitenfenster klappen, das sind die Fensterläden."
+    },
+    {
+      "y": 3,
+      "name": "Balken und Galerie",
+      "description": "Rundum liegende Stämme. Innen Eichenstufen in die obere Blockhälfte, das Loch für die Leiter bleibt frei. Das Dach beginnt."
+    },
+    {
+      "y": 4,
+      "name": "Galerie einrichten",
+      "description": "Giebel hochziehen, Geländer an die Galeriekante, Truhen unter die Schräge."
+    },
+    {
+      "y": 5,
+      "name": "Dach schließen",
+      "description": "Giebelfenster einsetzen, dritte Dachreihe. Der Schornstein geht durchs Dach."
+    },
+    {
+      "y": 6,
+      "name": "Firstbalken",
+      "description": "Vierte Dachreihe und in der Mitte ein durchgehender liegender Stamm."
+    },
+    {
+      "y": 7,
+      "name": "First",
+      "description": "Stufen auf den Balken, die Enden aus Steinziegeln."
+    },
+    {
+      "y": 8,
+      "name": "Rauch",
+      "description": "Ein Lagerfeuer auf den Schornstein."
+    }
+  ],
+  "phases": [
+    {
+      "id": "fundament",
+      "name": "Fundament",
+      "description": "Boden und Terrasse, eine Schicht tief im Erdreich.",
+      "blocks": [
+        [1,0,1,0], [2,0,1,0], [3,0,1,0], [4,0,1,0], [5,0,1,0], [6,0,1,0], [7,0,1,0], [1,0,2,0],
+        [2,0,2,1], [3,0,2,1], [4,0,2,1], [5,0,2,1], [6,0,2,1], [7,0,2,0], [1,0,3,0], [2,0,3,1],
+        [3,0,3,1], [4,0,3,1], [5,0,3,1], [6,0,3,1], [7,0,3,0], [1,0,4,0], [2,0,4,1], [3,0,4,1],
+        [4,0,4,1], [5,0,4,1], [6,0,4,1], [7,0,4,0], [1,0,5,0], [2,0,5,1], [3,0,5,1], [4,0,5,1],
+        [5,0,5,1], [6,0,5,1], [7,0,5,0], [1,0,6,0], [2,0,6,1], [3,0,6,1], [4,0,6,1], [5,0,6,1],
+        [6,0,6,1], [7,0,6,0], [1,0,7,0], [2,0,7,0], [3,0,7,0], [4,0,7,0], [5,0,7,0], [6,0,7,0],
+        [7,0,7,0], [3,0,8,0], [4,0,8,0], [5,0,8,0], [3,0,9,0], [4,0,9,0], [5,0,9,0]
+      ]
+    },
+    {
+      "id": "waende",
+      "name": "Wände und Giebel",
+      "description": "Sockel, Fachwerk, Fenster, Tür und Fensterläden.",
+      "blocks": [
+        [1,1,1,3], [2,1,1,4], [3,1,1,4], [4,1,1,4], [5,1,1,4], [6,1,1,4], [7,1,1,3], [1,1,2,4],
+        [7,1,2,4], [1,1,3,4], [7,1,3,4], [1,1,4,4], [7,1,4,4], [1,1,5,4], [7,1,5,4], [1,1,6,4],
+        [7,1,6,4], [1,1,7,3], [2,1,7,4], [3,1,7,4], [4,1,7,13], [5,1,7,4], [6,1,7,4], [7,1,7,3],
+        [1,2,1,3], [2,2,1,19], [3,2,1,19], [4,2,1,1], [5,2,1,1], [6,2,1,1], [7,2,1,3], [0,2,2,14],
+        [1,2,2,1], [7,2,2,1], [8,2,2,16], [1,2,3,19], [7,2,3,19], [1,2,4,19], [7,2,4,19], [1,2,5,19],
+        [7,2,5,19], [0,2,6,14], [1,2,6,1], [7,2,6,1], [8,2,6,16], [1,2,7,3], [2,2,7,19], [3,2,7,1],
+        [4,2,7,22], [5,2,7,1], [6,2,7,19], [7,2,7,3], [1,3,1,3], [2,3,1,10], [3,3,1,10], [4,3,1,10],
+        [5,3,1,10], [6,3,1,10], [7,3,1,3], [1,3,2,31], [7,3,2,31], [1,3,3,31], [7,3,3,31], [1,3,4,31],
+        [7,3,4,31], [1,3,5,31], [7,3,5,31], [1,3,6,31], [7,3,6,31], [1,3,7,3], [2,3,7,10], [3,3,7,10],
+        [4,3,7,10], [5,3,7,10], [6,3,7,10], [7,3,7,3], [2,4,1,1], [3,4,1,1], [4,4,1,1], [5,4,1,1],
+        [6,4,1,1], [2,4,7,1], [3,4,7,1], [4,4,7,19], [5,4,7,1], [6,4,7,1], [3,5,1,1], [4,5,1,19],
+        [5,5,1,1], [3,5,7,1], [4,5,7,19], [5,5,7,1]
+      ]
+    },
+    {
+      "id": "innenausbau",
+      "name": "Innenausbau und Kamin",
+      "description": "Galerie, Leiter, Möbel und der Schornstein. Vor dem Dach bauen.",
+      "blocks": [
+        [2,1,2,5], [4,1,2,6], [6,1,2,7], [2,1,3,8], [6,1,3,9], [2,1,4,11], [2,1,5,12], [4,2,2,6],
+        [6,2,2,4], [2,2,4,20], [3,2,6,21], [5,2,6,21], [2,3,2,32], [3,3,2,32], [4,3,2,6], [5,3,2,32],
+        [6,3,2,4], [2,3,3,32], [3,3,3,32], [4,3,3,32], [5,3,3,32], [6,3,3,32], [2,3,4,32], [3,3,4,32],
+        [4,3,4,32], [5,3,4,32], [6,3,4,32], [2,3,5,32], [3,3,5,32], [4,3,5,32], [5,3,5,32], [6,3,5,32],
+        [2,4,2,34], [3,4,2,24], [6,4,2,4], [2,4,3,34], [2,4,5,11], [3,4,5,11], [4,4,5,11], [5,4,5,11],
+        [6,4,5,11], [6,5,2,4], [6,6,2,4], [6,7,2,4], [6,8,2,36]
+      ]
+    },
+    {
+      "id": "dach",
+      "name": "Dach und Vordach",
+      "description": "Treppendach, Firstbalken und das Vordach über der Tür.",
+      "blocks": [
+        [3,1,9,11], [5,1,9,11], [3,2,8,24], [5,2,8,24], [3,2,9,11], [5,2,9,11], [0,3,0,27], [8,3,0,28],
+        [0,3,1,29], [8,3,1,30], [0,3,2,29], [8,3,2,30], [0,3,3,29], [8,3,3,30], [0,3,4,29], [8,3,4,30],
+        [0,3,5,29], [8,3,5,30], [0,3,6,29], [8,3,6,30], [0,3,7,29], [8,3,7,30], [0,3,8,27], [3,3,8,33],
+        [4,3,8,33], [5,3,8,33], [8,3,8,28], [3,3,9,33], [4,3,9,33], [5,3,9,33], [1,4,0,27], [7,4,0,28],
+        [1,4,1,29], [7,4,1,30], [1,4,2,29], [7,4,2,30], [1,4,3,29], [7,4,3,30], [1,4,4,29], [7,4,4,30],
+        [1,4,5,29], [7,4,5,30], [1,4,6,29], [7,4,6,30], [1,4,7,29], [7,4,7,30], [1,4,8,27], [7,4,8,28],
+        [2,5,0,27], [6,5,0,28], [2,5,1,29], [6,5,1,30], [2,5,2,29], [2,5,3,29], [6,5,3,30], [2,5,4,29],
+        [6,5,4,30], [2,5,5,29], [6,5,5,30], [2,5,6,29], [6,5,6,30], [2,5,7,29], [6,5,7,30], [2,5,8,27],
+        [6,5,8,28], [3,6,0,27], [4,6,0,31], [5,6,0,28], [3,6,1,29], [4,6,1,31], [5,6,1,30], [3,6,2,29],
+        [4,6,2,31], [5,6,2,30], [3,6,3,29], [4,6,3,31], [5,6,3,30], [3,6,4,29], [4,6,4,31], [5,6,4,30],
+        [3,6,5,29], [4,6,5,31], [5,6,5,30], [3,6,6,29], [4,6,6,31], [5,6,6,30], [3,6,7,29], [4,6,7,31],
+        [5,6,7,30], [3,6,8,27], [4,6,8,31], [5,6,8,28], [4,7,0,35], [4,7,1,33], [4,7,2,33], [4,7,3,33],
+        [4,7,4,33], [4,7,5,33], [4,7,6,33], [4,7,7,33], [4,7,8,35]
+      ]
+    },
+    {
+      "id": "garten",
+      "name": "Vorgarten",
+      "description": "Zaun, Tor, Blumenkästen, Holzstapel und Weg.",
+      "blocks": [
+        [4,0,10,2], [4,0,11,2], [4,0,12,2], [4,0,13,2], [8,1,3,10], [8,1,4,10], [8,1,5,10], [0,1,7,11],
+        [8,1,7,11], [0,1,8,11], [1,1,8,14], [2,1,8,15], [3,1,8,16], [5,1,8,14], [6,1,8,15], [7,1,8,16],
+        [8,1,8,11], [0,1,9,11], [2,1,9,17], [6,1,9,17], [8,1,9,11], [0,1,10,11], [8,1,10,11], [0,1,11,11],
+        [1,1,11,11], [2,1,11,11], [3,1,11,11], [4,1,11,18], [5,1,11,11], [6,1,11,11], [7,1,11,11], [8,1,11,11],
+        [2,2,8,23], [6,2,8,25], [3,2,11,26], [5,2,11,26]
+      ]
+    }
+  ]
+}
