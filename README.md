@@ -21,8 +21,8 @@ Eine Minecraft-Mod, die Spielern hilft, Baupläne exakt umzusetzen. Ein Reißbre
 
 ## So arbeitet Claude Code mit diesem Plan
 
-1. `CLAUDE.md` ins Wurzelverzeichnis des Repositorys legen, die Ordner `issues/` und `docs/` ebenfalls.
-2. Die Issues der Reihe nach abarbeiten: ein Issue, ein Branch, ein Pull Request. Kein Vorgriff auf spätere Issues.
+1. `CLAUDE.md` ins Wurzelverzeichnis des Repositorys legen, den Ordner `docs/` ebenfalls.
+2. Die [GitHub-Issues](https://github.com/philipdzierzon/minecraft-reissbrett/issues) der Reihe nach abarbeiten: ein Issue, ein Branch, ein Pull Request. Kein Vorgriff auf spätere Issues.
 3. Jedes Issue endet mit grünem `./gradlew build` und grünem `./gradlew runGameTestServer`.
 4. Die Issues 009 und 017 sind Haltepunkte. Dort testest du im Spiel und gibst Rückmeldung, bevor es weitergeht.
 
@@ -140,4 +140,5 @@ Dein Wunsch: Der Quellcode bleibt offen, niemand außer dir darf das Projekt kom
 - `docs/bauplan-format.md`: Spezifikation des Bauplan-Formats, Version 1.
 - `docs/blueprints/stone_cube.json`: der Steinwürfel für den PoC.
 - `docs/blueprints/kleines_blockhaeuschen.json`: dein Haus als Bauplan, mit 5 Phasen, 9 Schichten und 329 Blöcken.
-- `issues/001` bis `issues/028`: die Issues.
+
+Die Issues 001 bis 028 liegen als [GitHub-Issues](https://github.com/philipdzierzon/minecraft-reissbrett/issues) im Repository, die GitHub-Nummern stimmen mit den Plannummern überein.

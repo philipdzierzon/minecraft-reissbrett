@@ -4,7 +4,7 @@ Mod „Reißbrett“ für Minecraft 1.21.1 auf NeoForge 21.1.x, Java 21, Build m
 
 ## Ablauf
 
-- Arbeite die Dateien in `issues/` streng in Nummernreihenfolge ab. Ein Issue, ein Branch `issue/NNN-kurzname`, ein Pull Request.
+- Arbeite die [GitHub-Issues](https://github.com/philipdzierzon/minecraft-reissbrett/issues) 001 bis 028 streng in Nummernreihenfolge ab. Ein Issue, ein Branch `issue/NNN-kurzname`, ein Pull Request.
 - Lies vor jedem Issue die Abschnitte „Hängt ab von“ und „Nicht Teil dieses Issues“. Baue nichts, was ein späteres Issue liefert.
 - Ein Issue ist fertig, wenn alle Akzeptanzkriterien erfüllt sind, `./gradlew build` und `./gradlew runGameTestServer` grün sind und die manuellen Testschritte in `docs/testprotokoll.md` als „offen, wartet auf Test im Spiel“ eingetragen sind.
 - Issues mit dem Wort **Haltepunkt** im Titel: Baue das Jar, fasse zusammen, was zu testen ist, und halte an. Arbeite erst nach Rückmeldung weiter.
