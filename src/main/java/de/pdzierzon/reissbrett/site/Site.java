@@ -1,0 +1,55 @@
+package de.pdzierzon.reissbrett.site;
+
+import de.pdzierzon.reissbrett.blueprint.Blueprint;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+/**
+ * A blueprint placed in the world. Computed by {@link SitePlacement}.
+ *
+ * @param blueprintId id of the placed blueprint
+ * @param origin      world position of the blueprint position {@code [0, 0, 0]}. Depending on the rotation this is a
+ *                    different corner of the bounds.
+ * @param rotation    how the blueprint is rotated around the y axis
+ * @param bounds      all world positions covered by the blueprint, including its empty cells. Mutable in Vanilla, but
+ *                    must not be changed.
+ */
+public record Site(ResourceLocation blueprintId, BlockPos origin, Rotation rotation, BoundingBox bounds) {
+    public Site {
+        origin = origin.immutable();
+    }
+
+    /** Converts a position in blueprint coordinates to the world. */
+    public BlockPos toWorld(BlockPos blueprintPos) {
+        return origin.offset(blueprintPos.rotate(rotation));
+    }
+
+    /** Converts a world position to blueprint coordinates. The result is outside of the blueprint if the position is. */
+    public BlockPos toBlueprint(BlockPos worldPos) {
+        return worldPos.subtract(origin).rotate(inverse(rotation));
+    }
+
+    /**
+     * The planned state at a world position, rotated like the site. Empty for empty cells and outside of the site.
+     * Unknown blocks yield their placeholder, see {@link de.pdzierzon.reissbrett.blueprint.PaletteEntry#isUnknown()}.
+     *
+     * @param blueprint the blueprint this site was computed for
+     */
+    public Optional<BlockState> plannedState(Blueprint blueprint, BlockPos worldPos) {
+        return blueprint.blockAt(toBlueprint(worldPos))
+                .map(block -> blueprint.paletteEntry(block).state().rotate(rotation));
+    }
+
+    private static Rotation inverse(Rotation rotation) {
+        return switch (rotation) {
+            case NONE -> Rotation.NONE;
+            case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+            case CLOCKWISE_180 -> Rotation.CLOCKWISE_180;
+            case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+        };
+    }
+}

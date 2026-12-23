@@ -1,6 +1,13 @@
 {
+  "block.reissbrett.drafting_table": "Reißbrett",
+  "block.reissbrett.drafting_table.missing_blueprint": "Gewählter Bauplan: %s (derzeit nicht geladen)",
+  "block.reissbrett.drafting_table.no_blueprint": "Kein Bauplan gewählt",
+  "block.reissbrett.drafting_table.selected_blueprint": "Gewählter Bauplan: %s",
   "commands.reissbrett.list.empty": "Es sind keine Baupläne geladen.",
   "commands.reissbrett.list.entry": "%1$s, %2$s, %3$s × %4$s × %5$s, %6$s Blöcke",
   "commands.reissbrett.reload.success": "Baupläne neu geladen: %s. Fehlerhafte Dateien stehen im Log.",
+  "commands.reissbrett.set.no_drafting_table": "An dieser Position steht kein Reißbrett.",
+  "commands.reissbrett.set.success": "Bauplan des Reißbretts gesetzt: %s",
+  "commands.reissbrett.set.unknown_blueprint": "Unbekannter Bauplan: %s",
   "fml.menu.mods.info.description.reissbrett": "Hilft dir, Baupläne exakt umzusetzen."
 }
