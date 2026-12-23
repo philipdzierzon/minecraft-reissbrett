@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -25,9 +26,10 @@ public final class ClientSiteTracker {
     /**
      * The site of one table. Stays the same object until the site or the content of the blueprint changes.
      *
+     * @param tablePos  position of the drafting table
      * @param blueprint the content the site was computed for
      */
-    public record TrackedSite(Blueprint blueprint, Site site) {
+    public record TrackedSite(BlockPos tablePos, Blueprint blueprint, Site site) {
     }
 
     static void add(DraftingTableBlockEntity table) {
@@ -63,6 +65,6 @@ public final class ClientSiteTracker {
         Site site = table.computeSite(blueprint);
         // The server sends new objects when it reloads, so there is no need to compare the content.
         boolean unchanged = old != null && old.blueprint() == blueprint && old.site().equals(site);
-        return unchanged ? old : new TrackedSite(blueprint, site);
+        return unchanged ? old : new TrackedSite(table.getBlockPos(), blueprint, site);
     }
 }

@@ -1,8 +1,12 @@
 package de.pdzierzon.reissbrett.client;
 
 import de.pdzierzon.reissbrett.Reissbrett;
+import de.pdzierzon.reissbrett.client.ClientSiteTracker.TrackedSite;
 import de.pdzierzon.reissbrett.client.render.GhostScenes;
+import de.pdzierzon.reissbrett.item.BlueprintItem;
+import de.pdzierzon.reissbrett.site.BlueprintView;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.GlobalPos;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,7 +27,7 @@ final class ClientSiteUpdates {
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
+        if (minecraft.level == null || minecraft.player == null) {
             return;
         }
         ticks++;
@@ -31,6 +35,7 @@ final class ClientSiteUpdates {
         if (ClientConfig.SHOW_GHOST_BLOCKS.get()) {
             GhostScenes.update(
                     ClientSiteTracker.sites(),
+                    site -> viewOf(minecraft, site),
                     minecraft.level,
                     minecraft.gameRenderer.getMainCamera().getPosition(),
                     ClientConfig.VIEW_DISTANCE.get(),
@@ -38,6 +43,12 @@ final class ClientSiteUpdates {
         } else {
             GhostScenes.clear();
         }
+    }
+
+    /** Without a blueprint of the site the player sees everything. */
+    private static BlueprintView viewOf(Minecraft minecraft, TrackedSite site) {
+        GlobalPos table = GlobalPos.of(minecraft.level.dimension(), site.tablePos());
+        return BlueprintItem.findView(minecraft.player.getInventory(), table).orElse(BlueprintView.DEFAULT);
     }
 
     @SubscribeEvent

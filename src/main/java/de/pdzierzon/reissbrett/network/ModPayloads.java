@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 @EventBusSubscriber(modid = Reissbrett.MOD_ID)
 public final class ModPayloads {
     /** Clients and servers with different versions cannot connect. Change it whenever a payload changes. */
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
 
     private ModPayloads() {
     }
@@ -19,10 +19,19 @@ public final class ModPayloads {
     @SubscribeEvent
     static void register(RegisterPayloadHandlersEvent event) {
         // Also on the client, because it contains the server of singleplayer. The handlers run on the main thread.
-        event.registrar(VERSION).playToServer(
-                SelectBlueprintPayload.TYPE,
-                SelectBlueprintPayload.STREAM_CODEC,
-                (payload, context) -> payload.handle(context.player()));
+        event.registrar(VERSION)
+                .playToServer(
+                        SelectBlueprintPayload.TYPE,
+                        SelectBlueprintPayload.STREAM_CODEC,
+                        (payload, context) -> payload.handle(context.player()))
+                .playToServer(
+                        TakeBlueprintPayload.TYPE,
+                        TakeBlueprintPayload.STREAM_CODEC,
+                        (payload, context) -> payload.handle(context.player()))
+                .playToServer(
+                        UpdateViewPayload.TYPE,
+                        UpdateViewPayload.STREAM_CODEC,
+                        (payload, context) -> payload.handle(context.player()));
         if (FMLEnvironment.dist.isDedicatedServer()) {
             // A dedicated server has to know the payloads it sends, but never receives them.
             registerToClient(event, (payload, context) -> {

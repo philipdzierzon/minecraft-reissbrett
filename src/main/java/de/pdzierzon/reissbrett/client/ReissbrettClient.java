@@ -4,6 +4,7 @@ import de.pdzierzon.reissbrett.Reissbrett;
 import de.pdzierzon.reissbrett.block.DraftingTableBlock;
 import de.pdzierzon.reissbrett.block.DraftingTableBlockEntity;
 import de.pdzierzon.reissbrett.client.gui.DraftingTableScreen;
+import de.pdzierzon.reissbrett.item.BlueprintItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -18,6 +19,7 @@ public final class ReissbrettClient {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         DraftingTableBlock.setScreenOpener(DraftingTableScreen::open);
+        BlueprintItem.setClientHandler(new BlueprintControls());
         DraftingTableBlockEntity.setClientListener(new DraftingTableBlockEntity.ClientListener() {
             @Override
             public void onLoaded(DraftingTableBlockEntity table) {

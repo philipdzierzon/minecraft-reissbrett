@@ -1,6 +1,7 @@
 package de.pdzierzon.reissbrett;
 
 import de.pdzierzon.reissbrett.block.ModBlocks;
+import de.pdzierzon.reissbrett.item.ModDataComponents;
 import de.pdzierzon.reissbrett.item.ModItems;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -14,6 +15,7 @@ public final class Reissbrett {
 
     public Reissbrett(IEventBus modBus) {
         ModBlocks.register(modBus);
+        ModDataComponents.register(modBus);
         ModItems.register(modBus);
     }
 

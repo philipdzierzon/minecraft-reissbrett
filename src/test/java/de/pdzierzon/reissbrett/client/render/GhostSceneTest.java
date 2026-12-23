@@ -9,9 +9,11 @@ import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.blueprint.BlueprintBlock;
 import de.pdzierzon.reissbrett.blueprint.TestBlueprints;
 import de.pdzierzon.reissbrett.site.BlockStatus;
+import de.pdzierzon.reissbrett.site.BlueprintView;
 import de.pdzierzon.reissbrett.site.Site;
 import de.pdzierzon.reissbrett.site.SiteDiff;
 import de.pdzierzon.reissbrett.site.SitePlacement;
+import de.pdzierzon.reissbrett.site.ViewMode;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +35,7 @@ class GhostSceneTest {
 
     private final TestWorld world = new TestWorld();
     private final Blueprint cube = TestBlueprints.parseCleanly(TestBlueprints.stoneCubeJson());
+    private BlueprintView view = BlueprintView.DEFAULT;
 
     @Test
     void emptyWorldShowsTheWholeCubeInAllDirections() {
@@ -166,6 +169,47 @@ class GhostSceneTest {
         assertEquals(6 * 9, ghosts.values().stream().mapToInt(ghost -> ghost.visibleFaces().size()).sum());
     }
 
+    /** The hidden layers must not cover the sides of the shown one. */
+    @Test
+    void singleLayerIsVisibleFromAllSides() {
+        Site site = place(cube, Direction.EAST);
+        view = view.withMode(ViewMode.LAYER).withLayer(1);
+
+        Map<BlockPos, GhostBlock> ghosts = compute(cube, site);
+
+        assertEquals(9, ghosts.size());
+        BlockPos center = site.toWorld(new BlockPos(1, 1, 1));
+        assertEquals(Set.of(Direction.UP, Direction.DOWN), ghosts.get(center).visibleFaces());
+        assertTrue(ghosts.keySet().stream().allMatch(pos -> pos.getY() == center.getY()));
+    }
+
+    @Test
+    void wrongBlockInALowerLayerStaysVisible() {
+        Site site = place(cube, Direction.SOUTH);
+        BlockPos wrong = site.toWorld(BlockPos.ZERO);
+        world.set(wrong, Blocks.COBBLESTONE.defaultBlockState());
+        world.set(wrong.above(2), Blocks.COBBLESTONE.defaultBlockState());
+        view = view.withMode(ViewMode.LAYER).withLayer(1);
+
+        Map<BlockPos, GhostBlock> ghosts = compute(cube, site);
+
+        assertEquals(10, ghosts.size());
+        assertEquals(BlockStatus.WRONG_BLOCK, ghosts.get(wrong).status());
+        assertFalse(ghosts.containsKey(wrong.above(2)));
+    }
+
+    @Test
+    void blockInTheWayIsHiddenInTheLayerView() {
+        Blueprint logs = TestBlueprints.parseCleanly(TestBlueprints.docsJson("abgleich_test"));
+        Site site = place(logs, Direction.SOUTH);
+        world.set(site.toWorld(new BlockPos(1, 0, 0)), Blocks.DIRT.defaultBlockState());
+        assertEquals(3, compute(logs, site).size());
+
+        view = view.withMode(ViewMode.LAYER);
+
+        assertEquals(2, compute(logs, site).size());
+    }
+
     @Test
     void glassDoesNotHideTheStoneBehindIt() {
         Blueprint blueprint = TestBlueprints.parseCleanly(
@@ -261,13 +305,13 @@ class GhostSceneTest {
         return compute(blueprint, site, world);
     }
 
-    private static Map<BlockPos, GhostBlock> compute(Blueprint blueprint, Site site, BlockGetter world) {
+    private Map<BlockPos, GhostBlock> compute(Blueprint blueprint, Site site, BlockGetter world) {
         return computeScene(blueprint, site, world).blocks().stream()
                 .collect(Collectors.toMap(GhostBlock::pos, Function.identity()));
     }
 
-    private static GhostScene computeScene(Blueprint blueprint, Site site, BlockGetter world) {
-        return GhostScene.compute(blueprint, site, SiteDiff.compute(site, blueprint, world));
+    private GhostScene computeScene(Blueprint blueprint, Site site, BlockGetter world) {
+        return GhostScene.compute(blueprint, site, SiteDiff.compute(site, blueprint, world), view);
     }
 
     private static Site place(Blueprint blueprint, Direction facing) {

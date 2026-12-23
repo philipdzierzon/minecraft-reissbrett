@@ -35,7 +35,7 @@ class ClientSiteTrackerTest {
 
         table.setBlueprintId(Optional.of(cube.id()));
         update(cube);
-        assertEquals(List.of(new TrackedSite(cube, table.computeSite(cube))), sites());
+        assertEquals(List.of(new TrackedSite(table.getBlockPos(), cube, table.computeSite(cube))), sites());
 
         table.setBlueprintId(Optional.empty());
         update(cube);

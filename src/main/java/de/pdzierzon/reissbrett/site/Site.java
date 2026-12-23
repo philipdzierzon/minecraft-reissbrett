@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A blueprint placed in the world. Computed by {@link SitePlacement}.
@@ -21,8 +23,16 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  *                    must not be changed.
  */
 public record Site(ResourceLocation blueprintId, BlockPos origin, Rotation rotation, BoundingBox bounds) {
+    /** How far around the bounds a player still counts as being on the site, in blocks. */
+    private static final double MARGIN = 8;
+
     public Site {
         origin = origin.immutable();
+    }
+
+    /** Whether a player at this position is on the site: within the bounds or at most {@link #MARGIN} blocks away. */
+    public boolean isOnSite(Vec3 position) {
+        return AABB.of(bounds).inflate(MARGIN).contains(position);
     }
 
     /** Converts a position in blueprint coordinates to the world. */

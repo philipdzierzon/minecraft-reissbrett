@@ -6,6 +6,7 @@ import de.pdzierzon.reissbrett.block.ModBlocks;
 import de.pdzierzon.reissbrett.blueprint.Blueprint;
 import de.pdzierzon.reissbrett.client.ClientBlueprintCache;
 import de.pdzierzon.reissbrett.network.SelectBlueprintPayload;
+import de.pdzierzon.reissbrett.network.TakeBlueprintPayload;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -33,6 +34,8 @@ public final class DraftingTableScreen extends Screen {
     private static final int CONTENT_Y = 22;
     private static final int SEARCH_HEIGHT = 16;
     private static final int BUTTON_HEIGHT = 20;
+    private static final int BUTTON_PADDING = 4;
+    private static final int BUTTON_ROW_SPACING = 4;
     private static final int MAX_BUTTON_WIDTH = 150;
 
     private final BlockPos pos;
@@ -51,6 +54,7 @@ public final class DraftingTableScreen extends Screen {
     private BlueprintDetailsPanel details;
     private Button selectButton;
     private Button clearButton;
+    private Button takeButton;
 
     private DraftingTableScreen(BlockPos pos, DraftingTableBlockEntity table) {
         super(ModBlocks.DRAFTING_TABLE.get().getName());
@@ -80,7 +84,13 @@ public final class DraftingTableScreen extends Screen {
 
         int contentWidth = Math.min(width - 2 * MARGIN, MAX_CONTENT_WIDTH);
         int left = (width - contentWidth) / 2;
-        int buttonY = height - MARGIN - BUTTON_HEIGHT;
+        List<Button> buttons = createButtons();
+        int widestLabel = buttons.stream().mapToInt(button -> font.width(button.getMessage())).max().orElseThrow();
+        // With a large GUI scale the labels would not fit side by side.
+        boolean oneRow =
+                buttons.size() * (widestLabel + 2 * BUTTON_PADDING + SPACING) - SPACING <= contentWidth;
+        int buttonsPerRow = oneRow ? buttons.size() : buttons.size() / 2;
+        int buttonY = height - MARGIN - BUTTON_HEIGHT - (oneRow ? 0 : BUTTON_HEIGHT + BUTTON_ROW_SPACING);
         int contentBottom = buttonY - SPACING;
         int listWidth = Mth.clamp(contentWidth * 9 / 20, 100, 190);
         int listY = CONTENT_Y + SEARCH_HEIGHT + 6;
@@ -103,18 +113,17 @@ public final class DraftingTableScreen extends Screen {
         details = new BlueprintDetailsPanel(font, detailsX, CONTENT_Y, detailsWidth, contentBottom - CONTENT_Y);
         addRenderableWidget(details);
 
-        int buttonWidth = Math.min((contentWidth - 2 * SPACING) / 3, MAX_BUTTON_WIDTH);
-        int buttonX = (width - 3 * buttonWidth - 2 * SPACING) / 2;
-        selectButton = addRenderableWidget(Button.builder(GuiTexts.translate("select"), button -> selectMarked())
-                .bounds(buttonX, buttonY, buttonWidth, BUTTON_HEIGHT)
-                .build());
-        clearButton = addRenderableWidget(Button.builder(
-                        GuiTexts.translate("clear"), button -> send(Optional.empty()))
-                .bounds(buttonX + buttonWidth + SPACING, buttonY, buttonWidth, BUTTON_HEIGHT)
-                .build());
-        addRenderableWidget(Button.builder(GuiTexts.translate("close"), button -> onClose())
-                .bounds(buttonX + 2 * (buttonWidth + SPACING), buttonY, buttonWidth, BUTTON_HEIGHT)
-                .build());
+        int buttonWidth =
+                Math.min((contentWidth - (buttonsPerRow - 1) * SPACING) / buttonsPerRow, MAX_BUTTON_WIDTH);
+        int buttonX = (width - buttonsPerRow * (buttonWidth + SPACING) + SPACING) / 2;
+        for (int i = 0; i < buttons.size(); i++) {
+            Button button = buttons.get(i);
+            button.setWidth(buttonWidth);
+            button.setPosition(
+                    buttonX + i % buttonsPerRow * (buttonWidth + SPACING),
+                    buttonY + i / buttonsPerRow * (BUTTON_HEIGHT + BUTTON_ROW_SPACING));
+            addRenderableWidget(button);
+        }
 
         showEntries();
         showDetails();
@@ -124,6 +133,18 @@ public final class DraftingTableScreen extends Screen {
             list.setScrollAmount(listScroll);
             details.scrollTo(detailsScroll);
         }
+    }
+
+    /** In the order in which they are shown. They get their size and position later. */
+    private List<Button> createButtons() {
+        selectButton = Button.builder(GuiTexts.translate("select"), button -> selectMarked()).build();
+        clearButton = Button.builder(GuiTexts.translate("clear"), button -> select(Optional.empty())).build();
+        takeButton = Button.builder(
+                        GuiTexts.translate("take"),
+                        button -> PacketDistributor.sendToServer(new TakeBlueprintPayload(pos)))
+                .build();
+        Button closeButton = Button.builder(GuiTexts.translate("close"), button -> onClose()).build();
+        return List.of(selectButton, clearButton, takeButton, closeButton);
     }
 
     /** Without a marked blueprint nothing has the focus, because focusing the list would mark its first row. */
@@ -205,6 +226,8 @@ public final class DraftingTableScreen extends Screen {
         }
         selectButton.active = canSelectMarked();
         clearButton.active = chosen.isPresent();
+        // Belongs to the chosen blueprint, whatever is marked. The server refuses it if the blueprint is not available.
+        takeButton.active = chosen.flatMap(ClientBlueprintCache::get).isPresent();
     }
 
     private Optional<BlueprintListEntry> findMarked() {
@@ -221,11 +244,11 @@ public final class DraftingTableScreen extends Screen {
 
     private void selectMarked() {
         if (canSelectMarked()) {
-            send(Optional.of(marked));
+            select(Optional.of(marked));
         }
     }
 
-    private void send(Optional<ResourceLocation> blueprintId) {
+    private void select(Optional<ResourceLocation> blueprintId) {
         PacketDistributor.sendToServer(new SelectBlueprintPayload(pos, blueprintId));
     }
 

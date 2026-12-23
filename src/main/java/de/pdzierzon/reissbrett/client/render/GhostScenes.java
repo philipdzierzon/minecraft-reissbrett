@@ -1,10 +1,12 @@
 package de.pdzierzon.reissbrett.client.render;
 
 import de.pdzierzon.reissbrett.client.ClientSiteTracker.TrackedSite;
+import de.pdzierzon.reissbrett.site.BlueprintView;
 import de.pdzierzon.reissbrett.site.SiteDiff;
 import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -17,8 +19,8 @@ public final class GhostScenes {
     private GhostScenes() {
     }
 
-    /** @param scene computed from the diff, so it only has to be replaced together with it */
-    private record ComparedSite(SiteDiff diff, GhostScene scene) {
+    /** @param scene computed from the diff and the view, so it only has to be replaced together with them */
+    private record ComparedSite(SiteDiff diff, BlueprintView view, GhostScene scene) {
     }
 
     /** The scenes to draw. A scene stays the same object until something changes. */
@@ -27,28 +29,41 @@ public final class GhostScenes {
     }
 
     /**
-     * Computes the scenes of new sites and forgets those that are gone or too far away.
+     * Computes the scenes of new sites and of those whose view has changed. Forgets those that are gone or too far away.
      *
+     * @param views        how the player looks at each site
      * @param compareWorld whether to also compare the known sites with the world again
      */
     public static void update(
-            Collection<TrackedSite> sites, BlockGetter world, Vec3 camera, double viewDistance, boolean compareWorld) {
+            Collection<TrackedSite> sites,
+            Function<TrackedSite, BlueprintView> views,
+            BlockGetter world,
+            Vec3 camera,
+            double viewDistance,
+            boolean compareWorld) {
         Map<TrackedSite, ComparedSite> updated = new IdentityHashMap<>();
         for (TrackedSite site : sites) {
             if (distanceSquared(site.site().bounds(), camera) > viewDistance * viewDistance) {
                 continue;
             }
-            ComparedSite known = scenes.get(site);
-            updated.put(site, known == null || compareWorld ? compare(site, world, known) : known);
+            updated.put(site, refresh(
+                    site, views.apply(site).clampTo(site.blueprint()), world, scenes.get(site), compareWorld));
         }
         scenes = updated;
     }
 
-    private static ComparedSite compare(TrackedSite site, BlockGetter world, @Nullable ComparedSite known) {
-        SiteDiff diff = SiteDiff.compute(site.site(), site.blueprint(), world);
-        return known != null && known.diff().equals(diff)
+    private static ComparedSite refresh(
+            TrackedSite site,
+            BlueprintView view,
+            BlockGetter world,
+            @Nullable ComparedSite known,
+            boolean compareWorld) {
+        SiteDiff diff = known == null || compareWorld
+                ? SiteDiff.compute(site.site(), site.blueprint(), world)
+                : known.diff();
+        return known != null && known.diff().equals(diff) && known.view().equals(view)
                 ? known
-                : new ComparedSite(diff, GhostScene.compute(site.blueprint(), site.site(), diff));
+                : new ComparedSite(diff, view, GhostScene.compute(site.blueprint(), site.site(), diff, view));
     }
 
     public static void clear() {
