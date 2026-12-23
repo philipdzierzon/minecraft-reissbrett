@@ -7,7 +7,6 @@ import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,6 +14,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
@@ -42,25 +45,46 @@ final class BlueprintLoader {
         DATA_FILES.listMatchingResources(resources).forEach((file, resource) ->
                 read(blueprints, DATA_FILES.fileToId(file), resource::openAsReader));
         for (Path file : listLocalFiles(localFolder)) {
-            String fileName = file.getFileName().toString();
-            String name = fileName.substring(0, fileName.length() - EXTENSION.length());
-            ResourceLocation id = name.isEmpty() ? null : ResourceLocation.tryBuild(LOCAL_NAMESPACE, name);
+            ResourceLocation id = localId(file);
             if (id == null) {
-                LOGGER.error("Skipped blueprint file {}: the name may only contain a-z, 0-9, _, - and .", file);
+                LOGGER.error(
+                        "Skipped blueprint file {}: the names of files and folders may only contain a-z, 0-9, _, - and .",
+                        file);
                 continue;
             }
-            read(blueprints, id, () -> Files.newBufferedReader(file, StandardCharsets.UTF_8));
+            Path fullPath = localFolder.resolve(file);
+            read(blueprints, id, () -> Files.newBufferedReader(fullPath, StandardCharsets.UTF_8));
         }
         return Collections.unmodifiableMap(blueprints);
     }
 
-    /** Creates the folder if necessary, so that players find where to put their files. */
+    /** Returns null if the path is not a valid id. */
+    @Nullable
+    private static ResourceLocation localId(Path relativeFile) {
+        if (relativeFile.getFileName().toString().equals(EXTENSION)) {
+            return null;
+        }
+        // Ids always use slashes, paths on Windows do not.
+        String path = StreamSupport.stream(relativeFile.spliterator(), false)
+                .map(Path::toString)
+                .collect(Collectors.joining("/"));
+        return ResourceLocation.tryBuild(LOCAL_NAMESPACE, path.substring(0, path.length() - EXTENSION.length()));
+    }
+
+    /**
+     * Lists the files in the folder and its subfolders, relative to the folder. Creates the folder if necessary, so that
+     * players find where to put their files.
+     */
     private static List<Path> listLocalFiles(Path folder) {
         List<Path> files = new ArrayList<>();
         try {
             Files.createDirectories(folder);
-            try (DirectoryStream<Path> stream = Files.newDirectoryStream(folder, "*" + EXTENSION)) {
-                stream.forEach(files::add);
+            // The folder itself may be a link, which walk would not follow.
+            Path root = folder.toRealPath();
+            try (Stream<Path> stream = Files.walk(root)) {
+                stream.filter(file -> file.getFileName().toString().endsWith(EXTENSION) && Files.isRegularFile(file))
+                        .map(root::relativize)
+                        .forEach(files::add);
             }
         } catch (IOException | RuntimeException e) {
             LOGGER.error("Could not read the local blueprint folder {}: {}", folder, e.toString());
