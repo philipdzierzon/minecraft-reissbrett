@@ -1,3 +1,6 @@
 {
+  "commands.reissbrett.list.empty": "There are no blueprints loaded.",
+  "commands.reissbrett.list.entry": "%1$s, %2$s, %3$s × %4$s × %5$s, %6$s blocks",
+  "commands.reissbrett.reload.success": "Reloaded blueprints: %s. Invalid files are listed in the log.",
   "fml.menu.mods.info.description.reissbrett": "Helps you build structures exactly as planned."
 }

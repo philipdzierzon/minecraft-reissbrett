@@ -1,3 +1,6 @@
 {
+  "commands.reissbrett.list.empty": "Es sind keine Baupläne geladen.",
+  "commands.reissbrett.list.entry": "%1$s, %2$s, %3$s × %4$s × %5$s, %6$s Blöcke",
+  "commands.reissbrett.reload.success": "Baupläne neu geladen: %s. Fehlerhafte Dateien stehen im Log.",
   "fml.menu.mods.info.description.reissbrett": "Hilft dir, Baupläne exakt umzusetzen."
 }
