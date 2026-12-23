@@ -53,6 +53,7 @@ Manuelle Tests im Spiel. Neue Schritte stehen auf „offen, wartet auf Test im S
 | 008 | Schleichen und Rechtsklick. Erwartet: Nur die unterste Schicht (9 Blöcke) ist sichtbar, Text „Schicht 1 von 3“. | offen, wartet auf Test im Spiel | |
 | 008 | Schleichen und Mausrad nach oben. Erwartet: Schicht 2, dann 3, der Hotbar-Slot wechselt nicht. | offen, wartet auf Test im Spiel | |
 | 008 | Die unterste Schicht vollständig mit Stein bauen, einen Block davon mit Bruchstein. Auf Schicht 2 wechseln. Erwartet: Schicht 2 als Ghost-Blöcke, der Bruchstein in Schicht 1 weiter rot. | offen, wartet auf Test im Spiel | |
+| 008 | „Abgleich-Test“ wie bei 007 wählen, eine neue Blaupause nehmen, Schichtansicht einschalten und einen Erdblock ins leere Feld setzen. Erwartet: Die Erde ist auch in der Schichtansicht violett mit Kreuz. | offen, wartet auf Test im Spiel | |
 | 008 | 30 Blöcke weggehen, Rechtsklick. Erwartet: Text „Du bist nicht auf der Baustelle“, nichts ändert sich. | offen, wartet auf Test im Spiel | |
 | 008 | Welt neu laden. Erwartet: Die Blaupause zeigt noch dieselbe Schicht. | offen, wartet auf Test im Spiel | |
 | 008 | Eine zweite Blaupause desselben Reißbretts nehmen, dort eine andere Schicht einstellen, zwischen beiden wechseln. Erwartet: Sichtbar ist immer die Schicht der Blaupause in der Hand. | offen, wartet auf Test im Spiel | |

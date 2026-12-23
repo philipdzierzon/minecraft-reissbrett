@@ -199,15 +199,13 @@ class GhostSceneTest {
     }
 
     @Test
-    void blockInTheWayIsHiddenInTheLayerView() {
+    void blockInTheWayIsAlsoShownInTheLayerView() {
         Blueprint logs = TestBlueprints.parseCleanly(TestBlueprints.docsJson("abgleich_test"));
         Site site = place(logs, Direction.SOUTH);
         world.set(site.toWorld(new BlockPos(1, 0, 0)), Blocks.DIRT.defaultBlockState());
-        assertEquals(3, compute(logs, site).size());
-
         view = view.withMode(ViewMode.LAYER);
 
-        assertEquals(2, compute(logs, site).size());
+        assertEquals(3, compute(logs, site).size());
     }
 
     @Test
